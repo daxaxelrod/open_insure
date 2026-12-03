@@ -16,6 +16,7 @@ import PerilGridDisplay from "../../../policies/detail/PerilGridDisplay";
 import { Peril } from "../../../../../redux/reducers/types/commonTypes";
 import colors from "../../../../constants/colors";
 import { Link } from "react-router-dom";
+import { formatCents } from "../../../../utils/moneyUtils";
 
 const { Title } = Typography;
 
@@ -121,7 +122,7 @@ export default function QuoteComparison() {
                                     marginBottom: 5,
                                 }}
                             >
-                                ${(quote.premium_amount / 100).toFixed(2)}{" "}
+                                ${formatCents(quote.premium_amount)}{" "}
                             </Title>
                             <Title
                                 level={5}

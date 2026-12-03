@@ -2,6 +2,7 @@ import React from "react";
 import { Skeleton, Typography } from "antd";
 import colors from "../../../constants/colors";
 import { maybePluralize } from "../../../utils/stringUtils";
+import { formatCents } from "../../../utils/moneyUtils";
 
 const { Title, Paragraph } = Typography;
 
@@ -42,7 +43,7 @@ export default function LowestPremiumDisplay({
                         Starting at
                     </span>
                     <Title level={1} style={{ lineHeight: 1, marginBottom: 6 }}>
-                        ${(amount / 100).toFixed(2)}
+                        ${formatCents(amount)}
                     </Title>
                     <Title
                         level={5}

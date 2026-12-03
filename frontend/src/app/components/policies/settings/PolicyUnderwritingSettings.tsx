@@ -34,6 +34,7 @@ import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { get_icon_for_insured_asset_type } from "../quotes/RisksTable";
 import SlidablePolicyRiskSetting from "./underwriting/SlidablePolicyRiskSetting";
 import BoxWithTitleLine from "../../common/BoxWithTitleLine";
+import { formatCents } from "../../../utils/moneyUtils";
 
 const { Paragraph } = Typography;
 
@@ -216,7 +217,7 @@ export default function PolicyUnderwritingSettings({
         {
             title: "Current Premium",
             dataIndex: "premium_amount",
-            render: (text: string) => `$${(parseInt(text) / 100).toFixed(2)}`,
+            render: (text: string) => `$${formatCents(parseInt(text))}`,
             key: "premium_amount",
         },
         {

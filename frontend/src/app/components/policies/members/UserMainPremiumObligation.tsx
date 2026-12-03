@@ -10,6 +10,7 @@ import {
 } from "../../../../redux/reducers/types/commonTypes";
 import colors from "../../../constants/colors";
 import { ConditionalWrapper } from "../../../utils/componentUtils";
+import { formatCents } from "../../../utils/moneyUtils";
 
 const { Title, Paragraph } = Typography;
 
@@ -67,7 +68,7 @@ export default function UserMainPremiumObligation({
                     <Col>
                         <Title level={4}>Your Premium</Title>
                         <Title style={{ marginTop: 0 }}>
-                            ${(userPremiumObligation / 100).toFixed(2)}
+                            ${formatCents(userPremiumObligation)}
                         </Title>
                     </Col>
                 </Row>
@@ -75,7 +76,7 @@ export default function UserMainPremiumObligation({
                     <Col span={14}>
                         <Statistic
                             title="Total premiums you've paid"
-                            value={(totalPremiumsPaidToPolicy / 100).toFixed(2)}
+                            value={formatCents(totalPremiumsPaidToPolicy)}
                             formatter={(val) => `$${val}`}
                             valueStyle={{
                                 fontSize: "1.2rem",

@@ -30,6 +30,7 @@ import type { ColumnsType } from "antd/es/table";
 
 import "../../../styles/dashboard/PolicyPremiumDetails.css";
 import { CheckboxChangeEvent } from "antd/es/checkbox";
+import { formatCents } from "../../../utils/moneyUtils";
 
 const { Title, Paragraph } = Typography;
 
@@ -145,10 +146,10 @@ export default function PolicyPremiums() {
                                     {user.first_name} {user.last_name}
                                 </div>
                                 <div className="ant-table-thead">
-                                    ${(totalPaid / 100).toFixed(2)} Paid total
+                                    ${formatCents(totalPaid)} Paid total
                                 </div>
                                 <div className="ant-table-thead">
-                                    ${(userPremium / 100).toFixed(2)}&nbsp;
+                                    ${formatCents(userPremium)}&nbsp;
                                     {getHumanReadablePaymentFrequencyForPolicy(
                                         policy
                                     )}

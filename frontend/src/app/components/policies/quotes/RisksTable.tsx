@@ -20,6 +20,7 @@ import { ConditionalWrapper } from "../../../utils/componentUtils";
 import PolicyQuoteForm from "./PolicyQuoteForm";
 
 import type { ColumnsType } from "antd/es/table";
+import { formatCents } from "../../../utils/moneyUtils";
 interface RiskRowType extends Risk {
     key: React.Key;
 }
@@ -164,7 +165,7 @@ export default function RiskTable({ policy }: { policy: Policy }) {
         {
             title: "Premium",
             render: (text) => (
-                <Title level={5}>${(text / 100).toFixed(2)}</Title>
+                <Title level={5}>${formatCents(text)}</Title>
             ),
             dataIndex: "premium_amount",
             key: "premium_amount",
