@@ -1,6 +1,6 @@
 class Agent:
 
-    def __init__(self, name, balance):
+    def __init__(self, name=None, balance=0):
         pass
 
     def deposit(self, address, amount) -> None:
@@ -11,5 +11,3 @@ class Agent:
 
     def get_balance_for_policy(self, policy) -> int:
         pass
-
-    

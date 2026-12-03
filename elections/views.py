@@ -3,7 +3,6 @@ from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from elections.models import Vote, Election
 from elections.serializers import VoteSerializer, ElectionSerializer
 from rest_framework.permissions import IsAuthenticated
-from django.contrib.contenttypes.models import ContentType
 
 from policies.premiums import extend_premiums
 

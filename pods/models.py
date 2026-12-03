@@ -3,7 +3,6 @@ from django.core.exceptions import ObjectDoesNotExist
 
 from django.contrib.auth.models import AbstractUser
 from django.db import IntegrityError
-from django.db.models import Q
 
 from pods.utils.stringUtils import random_string_generator
 

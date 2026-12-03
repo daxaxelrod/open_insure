@@ -1,4 +1,3 @@
-import math
 from pods.models import User
 
 

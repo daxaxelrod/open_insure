@@ -1,4 +1,3 @@
-import json
 from pods.models import ReputationDetails
 from django.utils import timezone
 from django.conf import settings
@@ -7,22 +6,6 @@ from pods.reputation.background.background import get_reputation_from_background
 from pods.reputation.claims import get_reputation_from_claims
 from pods.reputation.lifestyle import get_reputation_from_lifestyle
 from pods.reputation.payments import get_reputation_from_payments
-from selenium import webdriver
-from linkedin_scraper import Person, actions
-
-
-linkedin_email = settings.LINKEDIN_EMAIL
-linkedin_password = settings.LINKEDIN_PASSWORD
-
-
-def scrape_linkedin_profile(linkedin_url) -> Person:
-    if not linkedin_url:
-        return {}
-    driver = webdriver.Chrome()
-    # login action prevents security check
-    actions.login(driver, linkedin_email, linkedin_password)
-    person = Person(linkedin_url, driver=driver)
-    return person
 
 
 def determine_reputation_for_user(user):
@@ -35,8 +18,6 @@ def determine_reputation_for_user(user):
             return last_reputation
     except ReputationDetails.DoesNotExist:
         pass
-
-    # linkedin_profile = scrape_linkedin_profile(user.linkedin_url)
 
     payments = get_reputation_from_payments(user)
     claims = get_reputation_from_claims(user)
