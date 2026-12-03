@@ -1,4 +1,4 @@
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 
 from elections.models import Vote, Election
 from elections.serializers import VoteSerializer, ElectionSerializer
@@ -21,7 +21,10 @@ class VoteModelViewSet(ModelViewSet):
         election = vote.election
 
         # determine what side effects to run based on election type
-        if election.content_type.model == "renewal":
+        if (
+            election.content_type is not None
+            and election.content_type.model == "renewal"
+        ):
             # if the vote is an approval, extend the user's premiums
             policy = election.content_object.policy
             if vote.affirmed:
@@ -30,10 +33,12 @@ class VoteModelViewSet(ModelViewSet):
             # if the vote is a rejection, send an email to the escrow agent to refund the user
 
 
-class ElectionModelViewSet(ModelViewSet):
+class ElectionModelViewSet(ReadOnlyModelViewSet):
+    # Elections are created by the system (e.g. renewals), never through the API,
+    # and are only visible to members of the election's pod.
     serializer_class = ElectionSerializer
     queryset = Election.objects.all()
     permission_classes = [IsAuthenticated]
 
-    # def allowed_methods(self):
-    #     return ["GET", "OPTIONS"]
+    def get_queryset(self):
+        return Election.objects.filter(pod__members=self.request.user).distinct()

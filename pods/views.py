@@ -1,5 +1,9 @@
+import logging
+from urllib.parse import quote
+
 from django.conf import settings
-from rest_framework.viewsets import ModelViewSet
+from rest_framework import mixins
+from rest_framework.viewsets import GenericViewSet, ModelViewSet
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound
 from rest_framework.decorators import action
@@ -9,8 +13,13 @@ from rest_framework.status import (
     HTTP_201_CREATED,
     HTTP_400_BAD_REQUEST,
 )
-from rest_framework.permissions import IsAuthenticated, AllowAny, SAFE_METHODS
-from rest_framework.generics import RetrieveUpdateAPIView
+from rest_framework.permissions import (
+    IsAuthenticated,
+    AllowAny,
+    BasePermission,
+    SAFE_METHODS,
+)
+from rest_framework.generics import RetrieveAPIView, RetrieveUpdateAPIView
 from rest_framework.views import APIView
 from pods.models import Pod, PodInvite, User, WaitlistMember
 from pods.reputation.reputation import determine_reputation_for_user
@@ -35,10 +44,32 @@ from django.db.models import F
 
 from policies.serializers import PolicySerializer
 
+logger = logging.getLogger(__name__)
+
+
+class IsPodCreatorOrReadOnly(BasePermission):
+    message = "Only the pod creator can modify this pod."
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS:
+            return True
+        return obj.creator_id is not None and obj.creator_id == request.user.id
+
+
+class IsPodMember(BasePermission):
+    message = "You must be a member of this pod."
+
+    def has_object_permission(self, request, view, obj):
+        return obj.members.filter(id=request.user.id).exists()
+
 
 class PodViewSet(ModelViewSet):
     queryset = Pod.objects.all()
     serializer_class = PodSerializer
+    permission_classes = [IsAuthenticated, IsPodCreatorOrReadOnly]
+
+    def perform_create(self, serializer):
+        serializer.save(creator=self.request.user)
 
     # Leaving a pod should be allowed
     #   - gives people flexibility if they cant pay premiums anymore for example
@@ -48,24 +79,34 @@ class PodViewSet(ModelViewSet):
     # We also dont allow for a user to be 'booted', just them who can leave.
     #   - Blocks bad acting admins from kicking everyone out and keeping premiums for themselves
     # Happy to hear other opinions on the matter
-    @action(detail=True, methods=["POST"])
+    @action(
+        detail=True, methods=["POST"], permission_classes=[IsAuthenticated, IsPodMember]
+    )
     def leave(self, request, **kwargs):
         pod = self.get_object()
         user = request.user
-        remove_future_premiums(user, pod.policy)
+        if pod.has_policy():
+            remove_future_premiums(user, pod.policy)
         pod.members.remove(user)
         return Response(
             {"message": "You have left the pod. You no longer owe premiums"},
             status=HTTP_200_OK,
         )
 
-    @action(detail=True, methods=["POST"])
+    @action(
+        detail=True, methods=["POST"], permission_classes=[IsAuthenticated, IsPodMember]
+    )
     def invite(self, request, **kwargs):
         pod = self.get_object()
         user = request.user
         invite_serializer = InviteSerializer(data=request.data)
         if not invite_serializer.is_valid():
             return Response(invite_serializer.errors, status=HTTP_400_BAD_REQUEST)
+        if not pod.has_policy():
+            return Response(
+                {"message": "This pod has no policy to invite people to"},
+                status=HTTP_400_BAD_REQUEST,
+            )
         if pod.is_full():
             return Response({"message": "Policy is full"}, status=HTTP_403_FORBIDDEN)
         invite = PodInvite.objects.create(
@@ -115,7 +156,11 @@ class PodViewSet(ModelViewSet):
         return Response({"message": "Your invite has been send!"}, status=HTTP_200_OK)
 
 
-class UserViewSet(ModelViewSet):
+class UserViewSet(
+    mixins.CreateModelMixin, mixins.RetrieveModelMixin, GenericViewSet
+):
+    # Registration, profile view and reputation only. Updating yourself goes through
+    # /me/; there is no endpoint to list, edit or delete other users.
     queryset = User.objects.all()
     serializer_class = UserSerializer
 
@@ -126,10 +171,11 @@ class UserViewSet(ModelViewSet):
 
     # Register
     def create(self, request, *args, **kwargs):
-        response = super().create(request, *args, **kwargs)
-        user = User.objects.get(
-            email=response.data["email"]
-        )  # id not returned but email is unique
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        user = serializer.instance
+        response = Response(serializer.data, status=HTTP_201_CREATED)
         refresh = RefreshToken.for_user(user)
         response.data["refresh"] = str(refresh)
         response.data["access"] = str(refresh.access_token)
@@ -142,11 +188,13 @@ class UserViewSet(ModelViewSet):
 
     def perform_create(self, serializer):
         # setup default picture
+        first_name = serializer.validated_data.get("first_name", "")
+        last_name = serializer.validated_data.get("last_name", "")
         serializer.save(
             picture="https://ui-avatars.com/api/?background=0D8ABC&color=fff&size=128&name="
-            + serializer.validated_data["first_name"]
+            + quote(first_name)
             + "+"
-            + serializer.validated_data["last_name"]
+            + quote(last_name)
         )
 
     def retrieve(self, request, *args, **kwargs):
@@ -218,7 +266,9 @@ class SelfView(RetrieveUpdateAPIView):
         return self.request.user
 
 
-class PodInviteRetrieveUpdateView(RetrieveUpdateAPIView):
+class PodInviteRetrieveView(RetrieveAPIView):
+    # Read-only: the token is a bearer credential handed out by email, it must not
+    # allow the holder to rewrite the invite (email, revocation flags, membership).
     permission_classes = [AllowAny]
     serializer_class = PodInviteSerializer
 

@@ -7,7 +7,7 @@ from pods.views import (
     UserViewSet,
     SelfView,
     WaitlistView,
-    PodInviteRetrieveUpdateView,
+    PodInviteRetrieveView,
 )
 
 router = routers.DefaultRouter()
@@ -27,7 +27,7 @@ urlpatterns = [
          AdminReputationAuditView.as_view(), name="mark-audit-complete"),
     path(
         "invites/<slug:token>/",
-        PodInviteRetrieveUpdateView.as_view(),
+        PodInviteRetrieveView.as_view(),
         name="pod-invite",
     ),
 ]

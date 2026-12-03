@@ -50,9 +50,9 @@ class UserAdmin(UserAdmin):
 
 class BadgeAdmin(admin.ModelAdmin):
     def image_tag(self, obj):
+        # pass the URL as an argument so format_html escapes it
         return format_html(
-            '<img src="{}" style="height:100px;width:100px" />'.format(
-                obj.picture)
+            '<img src="{}" style="height:100px;width:100px" />', obj.picture
         )
 
     image_tag.short_description = "Icon"
