@@ -12,8 +12,8 @@ export default function ClaimListErrorBar() {
                     <div>
                         {error?.payload?.premiums?.message}
                         <ul>
-                            {error?.payload?.premiums?.missed_premiums.map(
-                                (e: string, idx: any) => (
+                            {error?.payload?.premiums?.missed_premiums?.map(
+                                (e: string, idx: number) => (
                                     <li key={`missed-premium-${idx}`}>{e}</li>
                                 )
                             )}

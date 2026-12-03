@@ -10,7 +10,7 @@ import {
     Legend,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { getPolicyPremiums } from "../../../../redux/actions/premiums";
+import { getPolicyPremiums } from "../../../../redux/slices/premiumsSlice";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { useParams } from "react-router-dom";
 import dayjs from "../../../utils/dayjs";

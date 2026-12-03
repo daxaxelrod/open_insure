@@ -25,7 +25,7 @@ import colors from "../../../constants/colors";
 import {
     getPolicyPremiums,
     patchPremium,
-} from "../../../../redux/actions/premiums";
+} from "../../../../redux/slices/premiumsSlice";
 import type { ColumnsType } from "antd/es/table";
 
 import "../../../styles/dashboard/PolicyPremiumDetails.css";
@@ -64,7 +64,11 @@ export default function PolicyPremiums() {
                 setIsUnpaidWarningOpen(true);
             } else {
                 dispatch(
-                    patchPremium(policyId, premiumId, { paid: paidValue })
+                    patchPremium({
+                        policyId,
+                        premiumId,
+                        payload: { paid: paidValue },
+                    })
                 );
             }
         } else {
@@ -79,7 +83,11 @@ export default function PolicyPremiums() {
         if (localFocusedPremiumId !== -1) {
             setIsUnpaidWarningOpen(false);
             dispatch(
-                patchPremium(policyId, localFocusedPremiumId, { paid: false })
+                patchPremium({
+                    policyId,
+                    premiumId: localFocusedPremiumId,
+                    payload: { paid: false },
+                })
             );
             setLocalFocusedPremiumId(-1);
         }

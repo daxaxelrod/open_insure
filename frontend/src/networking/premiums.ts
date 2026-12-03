@@ -8,14 +8,16 @@ export const patchPremium = (
     premiumId: number,
     payload: PremiumPatchPayload
 ) => {
-    return axiosInstance.patch(
+    return axiosInstance.patch<Premium>(
         `/api/v1/policies/${policyId}/premiums/${premiumId}/`,
         payload
     );
 };
 
 export const getPolicyPremiums = (policyId: number) => {
-    return axiosInstance.get(`/api/v1/policies/${policyId}/premiums/`);
+    return axiosInstance.get<Premium[]>(
+        `/api/v1/policies/${policyId}/premiums/`
+    );
 };
 
 export const public_getHypotheticalQuote = (payload: any) => {

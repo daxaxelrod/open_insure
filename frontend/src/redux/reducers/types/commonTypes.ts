@@ -28,6 +28,7 @@ export interface User {
 
 export interface Premium {
     id: number;
+    policy: number;
     amount: number;
     payer: number;
     due_date: string;
@@ -197,18 +198,6 @@ export interface RiskSettings extends Record<string, any> {
     last_updated_at: string;
 }
 
-export interface Claim {
-    policy: number;
-    claimant: number;
-    title: string;
-    description: string;
-    amount: number;
-    paid_on: string;
-    is_claim_invalid: boolean;
-    created_at: string;
-    updated_at: string;
-}
-
 export interface ClaimEvidence {
     claim: number;
     evidence_type: "photo" | "video" | "document";
@@ -225,14 +214,6 @@ export interface ClaimApproval {
     viewed_on: string;
     comment: string;
     approver: number;
-    created_at: string;
-    updated_at: string;
-}
-
-export interface ClaimComment {
-    claim: number;
-    comment: string;
-    commenter: number;
     created_at: string;
     updated_at: string;
 }

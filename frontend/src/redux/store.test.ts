@@ -1,15 +1,16 @@
 import { rootReducer } from "./store";
-import { GET_CLAIMS_FOR_POLICY_SUCCESS, LOGOUT } from "./actions/types";
+import { LOGOUT } from "./actions/types";
+import { setClaimsForPolicy } from "./slices/claimsSlice";
+import { Claim } from "./reducers/types/commonTypes";
 
 describe("rootReducer", () => {
     it("clears non-auth state on logout", () => {
         let state = rootReducer(undefined, { type: "@@INIT" });
         const pristine = state;
-        state = rootReducer(state, {
-            type: GET_CLAIMS_FOR_POLICY_SUCCESS,
-            payload: [{ id: 1 }],
-            policyId: 5,
-        });
+        state = rootReducer(
+            state,
+            setClaimsForPolicy({ policyId: 5, claims: [{ id: 1 } as Claim] })
+        );
         expect(state.claims.claims[5]).toHaveLength(1);
 
         state = rootReducer(state, { type: LOGOUT });

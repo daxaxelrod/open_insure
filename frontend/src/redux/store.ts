@@ -18,8 +18,8 @@ import {
     REGISTER,
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
-import premiumsReducer from "./reducers/premiumsReducer";
-import claimsReducer from "./reducers/claimsReducer";
+import premiumsReducer from "./slices/premiumsSlice";
+import claimsReducer from "./slices/claimsSlice";
 import usersReducer from "./reducers/usersReducer";
 import uiReducer from "./reducers/uiReducer";
 import actuaryReducer from "./reducers/actuaryReducer";

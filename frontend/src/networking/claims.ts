@@ -1,5 +1,10 @@
 import { AxiosRequestConfig } from "axios";
 import { axiosInstance } from "./api";
+import {
+    Claim,
+    ClaimApproval,
+    ClaimComment,
+} from "../redux/reducers/types/commonTypes";
 
 export interface ClaimCreationPayload {
     title: string;
@@ -13,11 +18,14 @@ export interface ClaimCommentCreationPayload {
 }
 
 export const createClaim = (policyId: number, values: ClaimCreationPayload) => {
-    return axiosInstance.post(`/api/v1/policies/${policyId}/claims/`, values);
+    return axiosInstance.post<Claim>(
+        `/api/v1/policies/${policyId}/claims/`,
+        values
+    );
 };
 
 export const getClaimsForPolicy = (policyId: number) => {
-    return axiosInstance.get(`/api/v1/policies/${policyId}/claims/`);
+    return axiosInstance.get<Claim[]>(`/api/v1/policies/${policyId}/claims/`);
 };
 
 export const createClaimEvidence = (
@@ -33,7 +41,7 @@ export const createClaimEvidence = (
 };
 
 export const getClaimComments = (policyId: number, claimId: number) => {
-    return axiosInstance.get(
+    return axiosInstance.get<ClaimComment[]>(
         `/api/v1/policies/${policyId}/claims/${claimId}/comments/`
     );
 };
@@ -43,7 +51,7 @@ export const createClaimComment = (
     claimId: number,
     values: ClaimCommentCreationPayload
 ) => {
-    return axiosInstance.post(
+    return axiosInstance.post<ClaimComment>(
         `/api/v1/policies/${policyId}/claims/${claimId}/comments/`,
         values
     );
@@ -67,7 +75,7 @@ export const patchCurrentUserClaimVote = (
     // maybe votes should be a single my_vote route
     // would obfusticate vote id, less likey to be used maliciously
     // the server could easily lock that route to the current user
-    return axiosInstance.patch(
+    return axiosInstance.patch<ClaimApproval>(
         `/api/v1/claims/${claimId}/approvals/${voteId}/`,
         {
             approved: decision,

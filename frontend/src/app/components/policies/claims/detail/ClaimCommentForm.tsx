@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { Row, Avatar, Form, Button, Input, Col, notification } from "antd";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import { User } from "../../../../../redux/reducers/types/commonTypes";
-import { createClaimComment } from "../../../../../redux/actions/claims";
+import { createClaimComment } from "../../../../../redux/slices/claimsSlice";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 import { getUserPhotoUrl } from "../../utils/photoUtils";
 
@@ -37,9 +37,10 @@ export default function ClaimCommentForm() {
                 return;
             }
             dispatch(
-                createClaimComment(policy.id, claim.id, {
-                    ...values,
-                    claim: claim.id,
+                createClaimComment({
+                    policyId: policy.id,
+                    claimId: claim.id,
+                    values: { ...values, claim: claim.id },
                 })
             );
             form.resetFields();

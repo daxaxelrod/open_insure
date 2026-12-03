@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { Col, Empty, Row, Skeleton } from "antd";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
-import { getClaimComments } from "../../../../../redux/actions/claims";
+import { getClaimComments } from "../../../../../redux/slices/claimsSlice";
 import { ClaimComment as ClaimCommentType } from "../../../../../redux/reducers/types/commonTypes";
 import ClaimComment from "./ClaimComment";
 
@@ -20,7 +20,9 @@ export default function ClaimCommentsList() {
     useEffect(() => {
         // fetch the claim comments if not already in state
         if (claim && claim.id && policy && policy.id) {
-            dispatch(getClaimComments(policy.id, claim.id));
+            dispatch(
+                getClaimComments({ policyId: policy.id, claimId: claim.id })
+            );
         }
     }, [claim?.id, policy?.id]);
 

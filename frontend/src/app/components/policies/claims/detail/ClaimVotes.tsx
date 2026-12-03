@@ -3,7 +3,7 @@ import { Button, Col, notification, Row, Statistic, Typography } from "antd";
 import {
     markClaimPaid,
     patchCurrentUserClaimVote,
-} from "../../../../../redux/actions/claims";
+} from "../../../../../redux/slices/claimsSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import {
     ClaimApproval,
@@ -63,12 +63,12 @@ export default function ClaimVotes() {
         });
         if (userVote) {
             dispatch(
-                patchCurrentUserClaimVote(
-                    policy.id,
-                    claim.id,
-                    userVote.id,
-                    decision
-                )
+                patchCurrentUserClaimVote({
+                    policyId: policy.id,
+                    claimId: claim.id,
+                    claimApprovalId: userVote.id,
+                    decision,
+                })
             );
         } else {
             api.info({
@@ -80,7 +80,7 @@ export default function ClaimVotes() {
     };
 
     const handleMarkClaimPaid = () => {
-        dispatch(markClaimPaid(policy.id, claim.id));
+        dispatch(markClaimPaid({ policyId: policy.id, claimId: claim.id }));
     };
 
     return (

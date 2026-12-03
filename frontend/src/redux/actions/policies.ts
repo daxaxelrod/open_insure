@@ -26,7 +26,7 @@ import {
 } from "./types";
 import { getRisksForPolicy } from "./risk";
 import { RiskSettings } from "../reducers/types/commonTypes";
-import { setClaimsForPolicy } from "./claims";
+import { setClaimsForPolicy } from "../slices/claimsSlice";
 import { AxiosError } from "axios";
 
 export const getAvailablePolicies =
@@ -50,7 +50,12 @@ export const getAvailablePolicies =
             ) {
                 const policy = response.data?.results[index];
                 dispatch(getRisksForPolicy(policy.id));
-                dispatch(setClaimsForPolicy(policy.id, policy?.claims));
+                dispatch(
+                    setClaimsForPolicy({
+                        policyId: policy.id,
+                        claims: policy?.claims,
+                    })
+                );
             }
         } catch (error: unknown) {
             if (error instanceof AxiosError) {

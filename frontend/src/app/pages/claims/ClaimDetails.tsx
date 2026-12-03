@@ -17,14 +17,14 @@ export default function ClaimDetails() {
         state.policies.publicPolicies.find((p: Policy) => p?.id === policyId)
     );
     const claimIdInt = parseInt(claimId || "");
-    const claim: Claim = useAppSelector((state) =>
+    const claim: Claim | undefined = useAppSelector((state) =>
         state.claims.claims?.[policyId]?.find((c: Claim) => c.id === claimIdInt)
     );
     const isClaimApproved = !!claim?.is_approved;
 
     const currentUser = useAppSelector((state) => state.auth.currentUser);
     const claimant = policy?.pod?.members.find(
-        (member) => member.id === claim.claimant
+        (member) => member.id === claim?.claimant
     );
     const isClaimant = claim?.claimant === currentUser?.id;
 

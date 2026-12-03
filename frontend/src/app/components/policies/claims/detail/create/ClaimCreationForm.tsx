@@ -12,14 +12,10 @@ import {
     Typography,
 } from "antd";
 
-import { createClaim } from "../../../../../../redux/actions/claims";
+import { createClaim } from "../../../../../../redux/slices/claimsSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../../redux/hooks";
 import { QuestionCircleOutlined } from "@ant-design/icons";
-import {
-    Claim,
-    Policy,
-    Risk,
-} from "../../../../../../redux/reducers/types/commonTypes";
+import { Policy, Risk } from "../../../../../../redux/reducers/types/commonTypes";
 import colors from "../../../../../constants/colors";
 import ClaimEvidencePhotoUpload from "./ClaimEvidencePhotoUpload";
 import dayjs from "../../../../../utils/dayjs";
@@ -61,9 +57,9 @@ export default function ClaimCreationForm({ policy }: ClaimCreationFormProps) {
         form.validateFields().then((values) => {
             if (values?.evidence?.length > 0) {
                 dispatch(
-                    createClaim(
-                        policy?.id,
-                        {
+                    createClaim({
+                        policyId: policy?.id,
+                        values: {
                             ...values,
                             amount: lossPercentage * marketValue,
                             policy: policy?.id,
@@ -71,13 +67,17 @@ export default function ClaimCreationForm({ policy }: ClaimCreationFormProps) {
                                 values.occurance_date
                             ).format("YYYY-MM-DD"),
                         },
-                        (claim: Claim) => {
-                            navigate(
-                                "/policy/" + policy?.id + "/claims/" + claim?.id
-                            );
-                        }
-                    )
-                );
+                    })
+                ).then((result) => {
+                    if (createClaim.fulfilled.match(result)) {
+                        navigate(
+                            "/policy/" +
+                                policy?.id +
+                                "/claims/" +
+                                result.payload?.id
+                        );
+                    }
+                });
                 setAlertCounter(0);
             } else {
                 const baseMessage = "At least one photo is required";
