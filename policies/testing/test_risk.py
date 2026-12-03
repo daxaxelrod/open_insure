@@ -26,3 +26,13 @@ class RiskTestCase(TestCase):
 
     # def test_premiums_get_created_when_a_user_joins_a_policy_with_a_valid_risk(self):
     #     self.assertTrue(False)
+
+
+class RiskAlbumSignalTestCase(TestCase):
+    def test_every_property_type_gets_an_album(self):
+        # both receivers were named `create_album`; the second rebinding the
+        # module-level name left the first reachable only through the dispatcher
+        from policies.risk.models import AudioEquipmentRisk, PhoneRisk
+
+        self.assertIsNotNone(PhoneRisk.objects.create().album)
+        self.assertIsNotNone(AudioEquipmentRisk.objects.create().album)

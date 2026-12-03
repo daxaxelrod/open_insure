@@ -1,4 +1,3 @@
-from email import policy
 import logging
 from django.db import IntegrityError
 from django.utils import timezone

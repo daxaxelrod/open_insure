@@ -11,12 +11,12 @@ def attach_empty_album(instance):
 
 
 @receiver(post_save, sender=PhoneRisk)
-def create_album(sender, instance, created, **kwargs):
+def create_phone_risk_album(sender, instance, created, **kwargs):
     if created:
         attach_empty_album(instance)
 
 
 @receiver(post_save, sender=AudioEquipmentRisk)
-def create_album(sender, instance, created, **kwargs):
+def create_audio_equipment_risk_album(sender, instance, created, **kwargs):
     if created:
         attach_empty_album(instance)

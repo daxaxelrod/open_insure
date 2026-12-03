@@ -67,21 +67,33 @@ class PolicyViewSet(ModelViewSet):
     ]
 
     def get_queryset(self):
+        user_id = self.request.user.id
         where_member = self.request.query_params.get("where_member")
         if where_member is not None:
             # previously any non-empty value (including "false") meant "true"
             if where_member.lower() in ("1", "true", "yes"):
-                return Policy.objects.filter(
-                    pod__members__id=self.request.user.id
-                ).order_by("-created_at")
-            return (
-                Policy.objects.filter(is_public=True)
-                .exclude(pod__members__id=self.request.user.id)
-                .order_by("-created_at")
+                queryset = Policy.objects.filter(pod__members__id=user_id)
+            else:
+                queryset = Policy.objects.filter(is_public=True).exclude(
+                    pod__members__id=user_id
+                )
+        else:
+            queryset = Policy.objects.filter(
+                Q(is_public=True) | Q(pod__members__id=user_id)
+            ).distinct()
+
+        if self.request.method in SAFE_METHODS:
+            # FullPolicySerializer nests all of these; without this the list
+            # endpoint issued ~15 queries per policy
+            queryset = queryset.select_related("pod", "close_out").prefetch_related(
+                "pod__members",
+                "pod__userpod_set",
+                "premiums",
+                "perils",
+                "claims__approvals",
+                "claims__evidence",
             )
-        return Policy.objects.filter(
-            Q(is_public=True) | Q(pod__members__in=[self.request.user.id])
-        ).distinct()
+        return queryset.order_by("-created_at")
 
     def get_serializer_class(self):
         if self.request.method in SAFE_METHODS:

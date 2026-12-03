@@ -351,19 +351,25 @@ class Claim(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def _ballots(self):
+        # .all() so a prefetch_related("claims__approvals") is reused
+        return [a.approved for a in self.approvals.all()]
+
     def is_approved(self):
-        all_approvals_count = self.approvals.count()
-        approved_count = self.approvals.filter(approved=True).count()
+        ballots = self._ballots()
+        all_approvals_count = len(ballots)
+        approved_count = ballots.count(True)
         if all_approvals_count == 0:
             # approvals not created for some reason, shouldnt happen
             return False
         return (approved_count / all_approvals_count) >= (
             self.policy.claim_approval_threshold_percentage / 100
         )
-    
+
     def is_denied(self):
-        all_approvals_count = self.approvals.count()
-        denied_count = self.approvals.filter(approved=False).count()
+        ballots = self._ballots()
+        all_approvals_count = len(ballots)
+        denied_count = ballots.count(False)
         if all_approvals_count == 0:
             # approvals not created for some reason, shouldnt happen
             return False
