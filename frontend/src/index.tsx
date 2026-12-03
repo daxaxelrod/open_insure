@@ -32,7 +32,7 @@ import PolicySettings from "./app/pages/policies/PolicySettings";
 import ContributeMobileDetails from "./app/pages/public/ContributeMobileDetails";
 
 const App = () => {
-    let loggedIn = isLoggedIn(); // called too often?
+    const loggedIn = isLoggedIn(); // called too often?
 
     return (
         <BrowserRouter>
@@ -78,7 +78,7 @@ const App = () => {
 
 const container = document.getElementById("root")!;
 const root = createRoot(container);
-let persistor = persistStore(store);
+const persistor = persistStore(store);
 console.log(
     "Note that strict mode is on which will cause double renders during development. Builds not affected."
 );

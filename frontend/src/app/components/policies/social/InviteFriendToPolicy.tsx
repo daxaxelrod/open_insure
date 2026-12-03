@@ -10,7 +10,7 @@ export default function InviteFriendToPolicy({ policy }: { policy: Policy }) {
     const [sendAtLeastOnce, setSendAtLeastOnce] = useState(false);
     const [pending, setPending] = useState(false);
 
-    let podId = policy.pod.id;
+    const podId = policy.pod.id;
 
     const openModal = () => {
         setVisible(true);

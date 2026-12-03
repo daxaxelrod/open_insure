@@ -81,7 +81,7 @@ export default function ClaimCreationForm({ policy }: ClaimCreationFormProps) {
                 );
                 setAlertCounter(0);
             } else {
-                let baseMessage = "At least one photo is required";
+                const baseMessage = "At least one photo is required";
                 messageApi.error(
                     alertCounter > 5
                         ? "UPLOAD A PHOTO YOU MORON"

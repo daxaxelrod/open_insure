@@ -13,7 +13,7 @@ export default function EscrowPoolAddressInlineDisplay({
     if (!address) {
         return <div>Not Set</div>;
     }
-    let isValidBtcAddress = validate_bitcoin_address(address);
+    const isValidBtcAddress = validate_bitcoin_address(address);
     if (isValidBtcAddress) {
         return (
             <a

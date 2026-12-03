@@ -71,7 +71,7 @@ export default (state = initialState, { type, payload }: AnyAction) => {
             };
         case UPDATE_RISK_ALBUM:
             // this isnt great
-            let focusedRisk = state.focusedRisk;
+            const focusedRisk = state.focusedRisk;
             let contentObject = focusedRisk?.content_object;
             if (contentObject) {
                 contentObject = {
@@ -133,10 +133,10 @@ export default (state = initialState, { type, payload }: AnyAction) => {
             };
         case GET_RISKS_FOR_USER_SUCCESS:
             // mergegetRisksForUsergetRisksForUser the two similarly shaped objs based on risk id
-            let mergedPolicyRisks: any = { ...state.policyRisks };
+            const mergedPolicyRisks: any = { ...state.policyRisks };
 
             Object.keys(payload).forEach((policyId: string) => {
-                let userPolicyRisks = payload[policyId];
+                const userPolicyRisks = payload[policyId];
                 if (
                     mergedPolicyRisks?.[policyId] &&
                     Array.isArray(mergedPolicyRisks?.[policyId])

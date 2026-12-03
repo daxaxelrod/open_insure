@@ -130,7 +130,7 @@ export default function AssetForm() {
                     },
                     () => ({
                         validator(rule, value) {
-                            let toTest = Number(value);
+                            const toTest = Number(value);
                             if (toTest === 0) {
                                 return Promise.resolve();
                             }

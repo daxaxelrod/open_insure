@@ -33,7 +33,7 @@ export default function PremiumFormulaDisplay({
     cell_phone_screen_protector_discount: boolean;
     audio_equipment_peril_rate: boolean;
 }) {
-    let { id } = useParams();
+    const { id } = useParams();
     const allPodUsers: User[] = useAppSelector(
         (state) =>
             state.policies.publicPolicies.find(

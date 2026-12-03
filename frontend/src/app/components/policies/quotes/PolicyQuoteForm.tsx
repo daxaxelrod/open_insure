@@ -32,7 +32,7 @@ export default function PolicyQuoteForm({
     let availableInsuredAssetTypes: string[] = [];
 
     if (policy) {
-        let policyAssetTypes = policy?.available_underlying_insured_types;
+        const policyAssetTypes = policy?.available_underlying_insured_types;
         policyAssetTypes.reverse(); // nothing more than me wanting cell_phone to be first
         availableInsuredAssetTypes = policyAssetTypes;
     }

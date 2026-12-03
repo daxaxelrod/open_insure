@@ -6,7 +6,7 @@ const { Title, Paragraph } = Typography;
 
 export default function MobileResponsiveWarningModal() {
     const [hasBeenDismissed, setHasBeenDismissed] = useState(false);
-    let size = useWindowSize();
+    const size = useWindowSize();
     const [isMobileWarningModalVisible, setisMobileWarningModalVisible] =
         useState(false);
 

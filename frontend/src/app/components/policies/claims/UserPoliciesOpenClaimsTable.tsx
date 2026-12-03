@@ -49,7 +49,7 @@ export default function UserPoliciesOpenClaimsTable() {
             dataIndex: "claimant",
             render: (text, record) => {
                 // flatten the array to just be an user[] and then search that for the claimant
-                let claimant = userPolicies
+                const claimant = userPolicies
                     ?.map((policy: Policy) => {
                         return policy?.pod?.members;
                     })

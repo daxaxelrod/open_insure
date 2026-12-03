@@ -12,9 +12,9 @@ export default function InterestedUserForm() {
     const submitForm = async () => {
         try {
             setPending(true);
-            let values = await form.validateFields();
+            const values = await form.validateFields();
             try {
-                let result = await joinMailingList(values.email);
+                const result = await joinMailingList(values.email);
                 if (result.status === 201) {
                     form.resetFields();
                     setPending(false);

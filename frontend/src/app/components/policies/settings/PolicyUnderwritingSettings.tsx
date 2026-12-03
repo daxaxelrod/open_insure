@@ -84,7 +84,7 @@ export default function PolicyUnderwritingSettings({
     }, [policy?.id]);
 
     const handleOk = async () => {
-        let values = await form.validateFields();
+        const values = await form.validateFields();
         dispatch(
             updatePolicyRiskSettings(
                 policy?.id,
@@ -119,15 +119,15 @@ export default function PolicyUnderwritingSettings({
         } else {
             // is there a cleaner way to do this?
             // definitely a better way
-            let conservative_factor =
+            const conservative_factor =
                 preset === "low" ? 50 : preset === "medium" ? 20 : 0;
-            let cell_phone_peril_rate =
+            const cell_phone_peril_rate =
                 preset === "low" ? 30 : preset === "medium" ? 20 : 10;
-            let audio_equipment_peril_rate =
+            const audio_equipment_peril_rate =
                 preset === "low" ? 30 : preset === "medium" ? 20 : 10;
-            let cell_phone_case_discount =
+            const cell_phone_case_discount =
                 preset === "low" ? 0 : preset === "medium" ? 100 : 150; // discounts in basis points
-            let cell_phone_screen_protector_discount =
+            const cell_phone_screen_protector_discount =
                 preset === "low" ? 0 : preset === "medium" ? 100 : 150;
 
             form.setFieldsValue({
@@ -143,10 +143,10 @@ export default function PolicyUnderwritingSettings({
     };
 
     async function fetchHypotheticalPremiums() {
-        let values = await form.validateFields();
+        const values = await form.validateFields();
         setHypotheticalPremiumsPending(true);
         try {
-            let response = await computeHypotheticalPremiums(policy.id, values);
+            const response = await computeHypotheticalPremiums(policy.id, values);
             setHypotheticalPremiums(response.data);
         } catch (error: any) {
             console.log(error);

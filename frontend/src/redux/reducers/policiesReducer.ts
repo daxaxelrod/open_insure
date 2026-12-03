@@ -106,7 +106,7 @@ export default (
                 publicPolicies: state.publicPolicies.map((policy) => {
                     if (policy.id === payload.id) {
                         // keep the deep objects, only change the shallow ones
-                        let onlyObjectItems = Object.fromEntries(
+                        const onlyObjectItems = Object.fromEntries(
                             Object.entries(policy).filter(
                                 (pair) =>
                                     pair[1] instanceof Object ||

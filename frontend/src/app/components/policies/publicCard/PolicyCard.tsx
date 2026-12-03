@@ -15,7 +15,7 @@ export default function PolicyCard({ policy }: { policy: Policy }) {
         (state) => state.risk.policyRisks?.[policy.id]
     );
     const risksPending = useAppSelector((state) => state.risk.getRisksPending);
-    let lowestPremiumInPolicy = determineLowestPremium(policyRisks);
+    const lowestPremiumInPolicy = determineLowestPremium(policyRisks);
 
     const isMobile = screens.xs || (screens.sm && !screens.md);
     // const isMed = screens.md && !screens.lg;

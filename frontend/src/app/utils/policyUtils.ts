@@ -37,10 +37,10 @@ export function getPremiumsPaidThisMonth(
     premiums: Premium[],
     policy: Policy
 ): number {
-    let currentMonth = dayjs().startOf("month");
-    let premiumsDueThisMonth =
+    const currentMonth = dayjs().startOf("month");
+    const premiumsDueThisMonth =
         premiums?.filter((premium) => {
-            let isPremiumDuringCurrentMonth = dayjs(premium.due_date).isSame(
+            const isPremiumDuringCurrentMonth = dayjs(premium.due_date).isSame(
                 currentMonth,
                 "month"
             );

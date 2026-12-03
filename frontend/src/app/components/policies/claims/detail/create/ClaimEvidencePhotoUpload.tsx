@@ -58,18 +58,18 @@ export default function ClaimEvidencePhotoUpload({
             onUploadError: options.onError,
         };
 
-        let formData = new FormData();
+        const formData = new FormData();
         formData.append("image", options.file);
         formData.append("photo_order", fileList.length + 1 + "");
         formData.append("evidence_type", "photo");
 
         try {
-            let results = await createClaimEvidence(
+            const results = await createClaimEvidence(
                 policy?.id,
                 formData,
                 config
             );
-            let lastItem = fileList?.[fileList.length - 1];
+            const lastItem = fileList?.[fileList.length - 1];
             setFileList([
                 ...fileList,
                 {
@@ -82,7 +82,7 @@ export default function ClaimEvidencePhotoUpload({
             ]);
             onUploadSuccess(results.data.id);
         } catch (err) {
-            let lastItem = fileList?.[fileList.length - 1];
+            const lastItem = fileList?.[fileList.length - 1];
             setFileList([
                 ...fileList.slice(0, -1),
                 {

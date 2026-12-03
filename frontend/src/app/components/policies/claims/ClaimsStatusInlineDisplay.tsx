@@ -19,11 +19,11 @@ export default function ClaimsStatusInlineDisplay({
     record: Policy;
     currentUser: User;
 }) {
-    let pendingClaims =
+    const pendingClaims =
         record?.claims?.filter(
             (claim: Claim) => !claim.is_claim_invalid && !claim.paid_on
         ) || [];
-    let pendingClaimsWhereUserVoteNotSubmitted = pendingClaims.filter(
+    const pendingClaimsWhereUserVoteNotSubmitted = pendingClaims.filter(
         (claim) => {
             return !claim.approvals.some(
                 (approval) => approval.approver === currentUser?.id

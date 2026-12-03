@@ -20,7 +20,7 @@ const PolicyQuoteRequestBox = forwardRef(({ policy }: props, ref) => {
         setIsDrawerVisible(false);
     };
 
-    let title = focusedRisk?.premium_amount ? "Modify Quote" : "Get a quote";
+    const title = focusedRisk?.premium_amount ? "Modify Quote" : "Get a quote";
 
     useImperativeHandle(ref, () => ({
         open() {

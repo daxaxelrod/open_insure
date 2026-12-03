@@ -21,7 +21,7 @@ const images = {
 };
 
 export default function PolicyIcon({ type }: { type: CoverageTypes }) {
-    let Component = images[type];
+    const Component = images[type];
     return (
         <div style={{ height: 140, width: 120 }}>
             <Component style={{ height: 140, width: "100%" }} />

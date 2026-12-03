@@ -37,13 +37,13 @@ import colors from "../../constants/colors";
 const { Title, Paragraph } = Typography;
 
 export default function PolicyDetails() {
-    let { id } = useParams();
+    const { id } = useParams();
 
     const sizes = Grid.useBreakpoint();
 
-    let dispatch = useAppDispatch();
+    const dispatch = useAppDispatch();
 
-    let policy: Policy = useAppSelector((state) =>
+    const policy: Policy = useAppSelector((state) =>
         state.policies.publicPolicies.find(
             (p: Policy) => p.id === parseInt(id || "")
         )
@@ -54,11 +54,11 @@ export default function PolicyDetails() {
     const policyDetailTabIndex = useAppSelector(
         (state) => state.ui.policyDetailTabKey
     );
-    let policyQuoteDrawerFormRef = useRef<PolicyQuoteRequestBoxRefType>(null);
-    let currentUser = useAppSelector((state) => state.auth.currentUser);
-    let focusedRisk = useAppSelector((state) => state.risk.focusedRisk);
+    const policyQuoteDrawerFormRef = useRef<PolicyQuoteRequestBoxRefType>(null);
+    const currentUser = useAppSelector((state) => state.auth.currentUser);
+    const focusedRisk = useAppSelector((state) => state.risk.focusedRisk);
 
-    let doesPolicyHaveStartDate = policy?.coverage_start_date;
+    const doesPolicyHaveStartDate = policy?.coverage_start_date;
     let hasPolicyStarted = false;
     if (doesPolicyHaveStartDate) {
         hasPolicyStarted = dayjs().isAfter(dayjs(policy.coverage_start_date));
@@ -74,12 +74,12 @@ export default function PolicyDetails() {
         return <PolicyDetailSkeleton />;
     }
 
-    let isMember =
+    const isMember =
         currentUser?.id !== undefined &&
         policy?.pod &&
         policy?.pod.members?.some((m: User) => m.id === currentUser?.id);
 
-    let memberHasFilledOutRisk =
+    const memberHasFilledOutRisk =
         currentUser?.id !== undefined && focusedRisk?.premium_amount;
 
     const PolicyDetailCol = Col;

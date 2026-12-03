@@ -21,7 +21,7 @@ export default function Onboarding() {
     const isMobile = !screens.lg;
     const [inviteData, setInviteData] = useState<InviteData>();
 
-    let query = useQuery();
+    const query = useQuery();
     const inviteToken = query.get("invite_token"); // todo: use this to prefill email and also allow to join to linked policy
 
     useEffect(() => {

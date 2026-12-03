@@ -35,7 +35,7 @@ export default function MembersTable({ policy }: { policy: Policy }) {
     }, [policy]);
 
     const emailEveryone = () => {
-        let emails = members.map((m) => m.email);
+        const emails = members.map((m) => m.email);
 
         // mailto is unreliable, so we'll use a copy to clipboard + alert
         // let mailLink = `mailto:to=${emails.join("&to=");}`;

@@ -26,7 +26,7 @@ const getIconForPeril = (peril: Peril) => {
 };
 
 export default function PerilGridDisplay({ peril }: { peril: Peril }) {
-    let icon = getIconForPeril(peril);
+    const icon = getIconForPeril(peril);
     return (
         <Tooltip title={peril.description} color="black">
             <Row>

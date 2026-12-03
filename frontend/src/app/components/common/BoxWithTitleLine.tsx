@@ -13,7 +13,7 @@ export default function BoxWithTitleLine({
     children: React.ReactNode;
     title: string;
     level: 1 | 5 | 2 | 3 | 4 | undefined;
-    left?: Boolean;
+    left?: boolean;
 }) {
     return (
         <div

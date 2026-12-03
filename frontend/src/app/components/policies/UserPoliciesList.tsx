@@ -10,9 +10,9 @@ import EscrowPoolAddressInlineDisplay from "./premiums/EscrowPoolAddressInlineDi
 import type { ColumnsType } from "antd/es/table";
 
 export default function UserPoliciesList({ policies }: { policies: Policy[] }) {
-    let navigate = useNavigate();
+    const navigate = useNavigate();
 
-    let currentUser = useAppSelector((state) => state.auth.currentUser);
+    const currentUser = useAppSelector((state) => state.auth.currentUser);
     const risks = useAppSelector((state) => state.risk.policyRisks);
 
     const columns: ColumnsType<Policy> = [

@@ -24,7 +24,7 @@ export default function ClaimSteps() {
         },
     ];
 
-    let items = [
+    const items = [
         { title: "File Claim" },
         { title: "Vote", description: "Members vote on your claim" },
         { title: "Outcome", description: "Claim is approved or denied" },

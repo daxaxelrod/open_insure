@@ -56,11 +56,11 @@ export default function PropertyImageForm({
     }) => {
         // sometimes newFileList has a .status ==='removed'
         // othger times it just removes it completely, then check against the original album which is in state
-        let removedItems = newFileList.filter(
+        const removedItems = newFileList.filter(
             (file: UploadFile) => file.status === "removed"
         );
-        let justRemovedItemIds = removedItems.map((item) => item.uid);
-        let remainingItems = album?.filter(
+        const justRemovedItemIds = removedItems.map((item) => item.uid);
+        const remainingItems = album?.filter(
             (image) => justRemovedItemIds.indexOf(image.id.toString()) === -1
         );
 
@@ -73,11 +73,11 @@ export default function PropertyImageForm({
             newFileList.length !== album.length
         ) {
             // find the removed items
-            let existingIds = newFileList.map((file) => file.uid);
-            let imagesToRemove: Image[] = album.filter(
+            const existingIds = newFileList.map((file) => file.uid);
+            const imagesToRemove: Image[] = album.filter(
                 (image) => existingIds.indexOf(image.id.toString()) === -1
             );
-            for (let image of imagesToRemove) {
+            for (const image of imagesToRemove) {
                 await deleteRiskPhoto(image.id);
             }
             dispatch(

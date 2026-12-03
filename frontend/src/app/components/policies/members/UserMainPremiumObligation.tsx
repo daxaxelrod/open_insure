@@ -32,7 +32,7 @@ export default function UserMainPremiumObligation({
             return accumulator + value.amount;
         }, 0);
 
-    let userMembership = policy?.pod?.memberships?.find(
+    const userMembership = policy?.pod?.memberships?.find(
         (membership: PodMembership) => {
             return membership.user === currentUser.id;
         }
@@ -40,8 +40,8 @@ export default function UserMainPremiumObligation({
 
     let nextPaymentDue;
     let isNextPaymentLate = false;
-    let now = dayjs();
-    let joinDate = dayjs(userMembership?.joined_at);
+    const now = dayjs();
+    const joinDate = dayjs(userMembership?.joined_at);
     const unpaidPremiums = userPremiums.filter(
         (p) => !p.paid && dayjs(p.due_date).isAfter(joinDate)
     );

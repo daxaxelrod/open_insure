@@ -44,7 +44,7 @@ export default function EscrowPoolChart({}) {
         state.policies.publicPolicies.find((p: Policy) => p?.id === policyId)
     );
 
-    let paidPolicyClaims = policy.claims.filter((c) => c.paid_on !== null);
+    const paidPolicyClaims = policy.claims.filter((c) => c.paid_on !== null);
 
     // todo! Account for paid claims draw
 
@@ -54,15 +54,15 @@ export default function EscrowPoolChart({}) {
         }
     }, [premiums, getPolicyPremiumsPending, policyId]);
 
-    let sortedPremiums =
+    const sortedPremiums =
         premiums?.sort((a: Premium, b: Premium) => {
             return dayjs(a.due_date).unix() - dayjs(b.due_date).unix();
         }) || [];
 
-    let premiumsBinnedByDueDate: Record<string, Premium[]> =
+    const premiumsBinnedByDueDate: Record<string, Premium[]> =
         sortedPremiums.reduce((acc: any, premium: Premium) => {
-            let dueDate = dayjs(premium.due_date).format("MMM DD, YYYY");
-            let dateKeys = Object.keys(acc);
+            const dueDate = dayjs(premium.due_date).format("MMM DD, YYYY");
+            const dateKeys = Object.keys(acc);
             if (dateKeys.includes(dueDate)) {
                 acc[dueDate].push(premium);
             } else {
@@ -78,20 +78,20 @@ export default function EscrowPoolChart({}) {
         //     return premiumDueDateInQuestion.isSameOrBefore(now);
         // })
         .map((date: string, index: number, array) => {
-            let paidClaimsInMonth = paidPolicyClaims.filter((c) => {
+            const paidClaimsInMonth = paidPolicyClaims.filter((c) => {
                 return (
                     c.paid_on && dayjs(c.paid_on).isSame(dayjs(date), "month")
                 );
             });
-            let netPaidClaimsInMonth = paidClaimsInMonth.reduce(
+            const netPaidClaimsInMonth = paidClaimsInMonth.reduce(
                 (acc, claim) => {
                     return acc + claim.amount / 100;
                 },
                 0
             );
 
-            let premiumsOnDueDate = premiumsBinnedByDueDate[date];
-            let netPremiumsPaidInMonth = premiumsOnDueDate
+            const premiumsOnDueDate = premiumsBinnedByDueDate[date];
+            const netPremiumsPaidInMonth = premiumsOnDueDate
                 .filter((premium: Premium) => {
                     return premium.paid;
                 })
@@ -103,7 +103,7 @@ export default function EscrowPoolChart({}) {
 
     const cummulativePaidPremiums = paidPremiumsPerMonth.reduce(
         (acc: number[], totalPaidInForMonth: number, index) => {
-            let intermediateSum = paidPremiumsPerMonth
+            const intermediateSum = paidPremiumsPerMonth
                 .slice(0, index)
                 .reduce((existingAcc: number, val: number) => {
                     return (existingAcc += val);

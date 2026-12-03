@@ -32,7 +32,7 @@ export default function AssetGuessForm({
 }) {
     const dispatch = useAppDispatch();
     const [pending, setPending] = useState(false);
-    let loggedIn = isLoggedIn();
+    const loggedIn = isLoggedIn();
     const grid = Grid.useBreakpoint();
     const isMdOrBelow = window.innerWidth < 992 || (grid.md && !grid.lg);
     const navigate = useNavigate();
@@ -61,7 +61,7 @@ export default function AssetGuessForm({
     const [form] = Form.useForm();
 
     const submitForm = async () => {
-        let values = await form.validateFields();
+        const values = await form.validateFields();
         const {
             property_type,
             property_make,
@@ -95,7 +95,7 @@ export default function AssetGuessForm({
         }
 
         try {
-            let result = await public_submitActuaryGuess({
+            const result = await public_submitActuaryGuess({
                 ...values,
                 purchase_date: purchase_date.toDate(),
                 property_type: property_type,
@@ -134,8 +134,8 @@ export default function AssetGuessForm({
                     console.log(
                         "Saving contribution to local storage for reatribution to this anon later if they'd like"
                     );
-                    let keyName = "unattributedContributions";
-                    let existingContributions: any[] =
+                    const keyName = "unattributedContributions";
+                    const existingContributions: any[] =
                         JSON.parse(localStorage.getItem(keyName) || "[]") || [];
                     existingContributions.push(result.data);
                     localStorage.setItem(

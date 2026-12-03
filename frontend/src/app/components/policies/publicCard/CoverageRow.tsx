@@ -11,10 +11,10 @@ import { useAppSelector } from "../../../../redux/hooks";
 const { Paragraph, Title } = Typography;
 
 export default function CoverageRow({ policy }: { policy: Policy }) {
-    let hasStartDate = !!policy.coverage_start_date;
-    let hasPolicyStarted = dayjs().isAfter(dayjs(policy.coverage_start_date));
-    let currentUser = useAppSelector((state) => state.auth.currentUser);
-    let isMember = isPolicyMember(currentUser, policy);
+    const hasStartDate = !!policy.coverage_start_date;
+    const hasPolicyStarted = dayjs().isAfter(dayjs(policy.coverage_start_date));
+    const currentUser = useAppSelector((state) => state.auth.currentUser);
+    const isMember = isPolicyMember(currentUser, policy);
 
     return (
         <Row justify="space-between" style={{ flex: 1 }}>

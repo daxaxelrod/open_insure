@@ -58,7 +58,7 @@ function ApprovalListItem({
     approval: ClaimApproval;
     podMembers?: User[];
 }) {
-    let voter = podMembers?.find((member) => {
+    const voter = podMembers?.find((member) => {
         return approval.approver === member.id;
     });
 

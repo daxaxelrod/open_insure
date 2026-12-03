@@ -9,7 +9,7 @@ export const maybePluralize = (
 export const getFirstLastInitial = (name: string) => {
     try {
         if (name != undefined && name.indexOf(" ") >= 0) {
-            let split = name.split(" ");
+            const split = name.split(" ");
             if (split.length === 2) {
                 // david axelrod
                 return split[0] + " " + split[1][0];

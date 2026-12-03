@@ -9,16 +9,16 @@ export default function ClaimStatusBar({
     claim: Claim;
     policyMajorityThreshold: number;
 }) {
-    let hasEvidence = claim?.evidence?.length > 0;
-    let approvalsNeeded = Math.ceil(
+    const hasEvidence = claim?.evidence?.length > 0;
+    const approvalsNeeded = Math.ceil(
         claim.approvals.length * (policyMajorityThreshold / 100)
     );
-    let denialsNeededToReject = claim.approvals.length - approvalsNeeded || 1;
-    let deniedVotes = claim.approvals.filter(
+    const denialsNeededToReject = claim.approvals.length - approvalsNeeded || 1;
+    const deniedVotes = claim.approvals.filter(
         (a) => a.approved === false
     ).length;
 
-    let isClaimDenied = deniedVotes >= denialsNeededToReject;
+    const isClaimDenied = deniedVotes >= denialsNeededToReject;
 
     if (!hasEvidence) {
         return <div>Setup Mode</div>;

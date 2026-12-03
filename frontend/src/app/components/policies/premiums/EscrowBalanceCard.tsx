@@ -10,7 +10,7 @@ const { Title } = Typography;
 
 // note, this is no longer a card but a tab in the policy details page
 export default function EscrowBalanceCard({ policy }: { policy: Policy }) {
-    let navigation = useNavigate();
+    const navigation = useNavigate();
     const goToEscrowDetail = () => {
         navigation("pool");
     };

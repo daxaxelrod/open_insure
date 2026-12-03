@@ -13,12 +13,12 @@ import UserPublicPolicyClaimHistoryCard from "./profile/policies/UserPublicPolic
 import UserPublicPolicyVotingHistoryCard from "./profile/policies/UserPublicPolicyVotingHistoryCard";
 
 export default function PublicProfile({}) {
-    let { id } = useParams();
+    const { id } = useParams();
     const userId = parseInt(id || "");
     const currentUser = useAppSelector((state) => state.auth.currentUser);
     const user = useAppSelector((state) => state.users.users[userId]);
     const dispatch = useAppDispatch();
-    let isSelf = currentUser.id === userId;
+    const isSelf = currentUser.id === userId;
 
     useEffect(() => {
         if (userId) {

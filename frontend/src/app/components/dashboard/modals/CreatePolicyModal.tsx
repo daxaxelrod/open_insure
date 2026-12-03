@@ -28,7 +28,7 @@ export default function CreatePolicyModal({
     isVisible: boolean;
     setIsVisible: Dispatch<SetStateAction<boolean>>;
 }) {
-    let createPolicyPending = false;
+    const createPolicyPending = false;
     const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
     const [form] = Form.useForm();
     const dispatch = useAppDispatch();

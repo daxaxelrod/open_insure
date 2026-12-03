@@ -16,13 +16,13 @@ export default function UserPolicyQuotePrompt({
 }: {
     openRiskDrawer: () => void;
 }) {
-    let { id } = useParams();
-    let policy: Policy = useAppSelector((state) =>
+    const { id } = useParams();
+    const policy: Policy = useAppSelector((state) =>
         state.policies.publicPolicies.find(
             (p: Policy) => p.id === parseInt(id || "")
         )
     );
-    let policyRisks: Risk[] = useAppSelector(
+    const policyRisks: Risk[] = useAppSelector(
         (state) => state.risk.policyRisks?.[parseInt(id || "")]
     );
     const risk = useAppSelector((state) => state.risk.focusedRisk);
@@ -34,7 +34,7 @@ export default function UserPolicyQuotePrompt({
         return <Skeleton />;
     }
 
-    let isEarlyQuoter =
+    const isEarlyQuoter =
         policyRisks?.filter((risk: Risk) => {
             return risk?.premium_amount;
         })?.length < whatEvenDoesItMeanToBeEarlyThreshold;

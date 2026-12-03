@@ -29,23 +29,23 @@ export default function ClaimVotes() {
         return null;
     }
 
-    let votes = claim?.approvals;
+    const votes = claim?.approvals;
 
-    let submittedVotes = votes?.filter((vote: ClaimApproval) => {
+    const submittedVotes = votes?.filter((vote: ClaimApproval) => {
         return vote.approved !== null;
     });
-    let votesNotCast = votes.length - submittedVotes.length;
+    const votesNotCast = votes.length - submittedVotes.length;
 
-    let votesNeededToPass = Math.ceil(
+    const votesNeededToPass = Math.ceil(
         (policy.claim_approval_threshold_percentage / 100) * votes.length
     );
 
-    let approvals = claim.approvals;
-    let acceptances = approvals.filter((a: ClaimApproval) => a.approved).length;
-    let rejections = approvals.filter((a: ClaimApproval) => !a.approved).length;
-    let percent = (acceptances / (acceptances + rejections)) * 100;
+    const approvals = claim.approvals;
+    const acceptances = approvals.filter((a: ClaimApproval) => a.approved).length;
+    const rejections = approvals.filter((a: ClaimApproval) => !a.approved).length;
+    const percent = (acceptances / (acceptances + rejections)) * 100;
 
-    let isClaimApproved = percent >= policy.claim_approval_threshold_percentage;
+    const isClaimApproved = percent >= policy.claim_approval_threshold_percentage;
 
     const isUserPodMember = policy?.pod?.members.some((user: User) => {
         return user.id === currentUser?.id;

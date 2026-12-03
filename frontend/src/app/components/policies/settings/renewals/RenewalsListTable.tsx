@@ -47,8 +47,8 @@ export default function RenewalsListTable({ policy }: { policy: Policy }) {
         {
             title: "Initiator",
             render: (text, renewal: Renewal) => {
-                let initiator = renewal.initiator;
-                let user = users?.[initiator];
+                const initiator = renewal.initiator;
+                const user = users?.[initiator];
                 if (user?.id) {
                     return (
                         <Link to={`/members/${user.id}`}>

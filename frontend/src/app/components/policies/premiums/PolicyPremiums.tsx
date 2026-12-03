@@ -40,17 +40,17 @@ interface PremiumRowType {
 }
 
 export default function PolicyPremiums() {
-    let { id } = useParams();
-    let policyId = parseInt(id || "");
-    let dispatch = useAppDispatch();
+    const { id } = useParams();
+    const policyId = parseInt(id || "");
+    const dispatch = useAppDispatch();
     const [api] = notification.useNotification();
-    let [isUnpaidWarningOpen, setIsUnpaidWarningOpen] = useState(false);
-    let [localFocusedPremiumId, setLocalFocusedPremiumId] =
+    const [isUnpaidWarningOpen, setIsUnpaidWarningOpen] = useState(false);
+    const [localFocusedPremiumId, setLocalFocusedPremiumId] =
         useState<number>(-1);
-    let policy: Policy = useAppSelector((state) =>
+    const policy: Policy = useAppSelector((state) =>
         state.policies.publicPolicies.find((p: Policy) => p.id === policyId)
     );
-    let currentUser = useAppSelector((state) => state.auth.currentUser);
+    const currentUser = useAppSelector((state) => state.auth.currentUser);
     const getPolicyPremiumsPending = useAppSelector(
         (state) => state.premiums.getPolicyPremiumsPending
     );
@@ -97,7 +97,7 @@ export default function PolicyPremiums() {
         (state) => state.premiums.pendingPremiums
     );
 
-    let isMember =
+    const isMember =
         currentUser.id !== undefined &&
         policy?.pod &&
         policy?.pod.members?.some((m: User) => m.id === currentUser.id);
@@ -158,28 +158,28 @@ export default function PolicyPremiums() {
                     },
 
                     render: (text: string, record: any) => {
-                        let userSpecificInfo = record[user.id];
-                        let isPremiumPastDue = dayjs().isAfter(
+                        const userSpecificInfo = record[user.id];
+                        const isPremiumPastDue = dayjs().isAfter(
                             dayjs(record.dueDate)
                         );
 
-                        let accountingUser = policy?.pod?.members?.find(
+                        const accountingUser = policy?.pod?.members?.find(
                             (user: User) =>
                                 user.id === userSpecificInfo?.marked_paid_by
                         );
-                        let userMembership = policy?.pod?.memberships?.find(
+                        const userMembership = policy?.pod?.memberships?.find(
                             (membership: PodMembership) => {
                                 return membership.user === user.id;
                             }
                         );
 
-                        let isPremiumDueBeforeJoining = userMembership
+                        const isPremiumDueBeforeJoining = userMembership
                             ? dayjs(userMembership?.joined_at).isAfter(
                                   dayjs(record.dueDate)
                               )
                             : false;
 
-                        let isPending = userSpecificInfo?.pending;
+                        const isPending = userSpecificInfo?.pending;
 
                         return userSpecificInfo ? (
                             isPending ? (
@@ -252,7 +252,7 @@ export default function PolicyPremiums() {
             accumulator: Record<string, Record<number, any>>,
             premium: Premium
         ) => {
-            let data = {
+            const data = {
                 paid: premium.paid,
                 amount: premium.amount,
                 marked_paid_by: premium.marked_paid_by,
@@ -274,9 +274,9 @@ export default function PolicyPremiums() {
         {}
     );
 
-    let tableData: PremiumRowType[] = [];
+    const tableData: PremiumRowType[] = [];
     if (premiumsByMonth) {
-        let monthKeys = Object.keys(premiumsByMonth).sort(
+        const monthKeys = Object.keys(premiumsByMonth).sort(
             (a, b) => dayjs(a).unix() - dayjs(b).unix()
         );
         for (let index = 0; index < monthKeys.length; index++) {

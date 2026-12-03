@@ -41,9 +41,9 @@ export default function DemoQuoteForm() {
     };
 
     const submitForm = async () => {
-        let values = await form.validateFields();
+        const values = await form.validateFields();
         try {
-            let result = await public_getHypotheticalQuote({
+            const result = await public_getHypotheticalQuote({
                 ...values,
                 asset_type: "cell_phone",
             });
@@ -122,7 +122,7 @@ export default function DemoQuoteForm() {
                         { required: true, message: "Market Value required" },
                         () => ({
                             validator(rule, value) {
-                                let toTest = Number(value);
+                                const toTest = Number(value);
                                 if (toTest === 0) {
                                     return Promise.resolve();
                                 }

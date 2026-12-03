@@ -26,7 +26,7 @@ export default function ClaimDetails() {
     const claimant = policy?.pod?.members.find(
         (member) => member.id === claim.claimant
     );
-    let isClaimant = claim?.claimant === currentUser?.id;
+    const isClaimant = claim?.claimant === currentUser?.id;
 
     return (
         <ClaimDetailContext.Provider

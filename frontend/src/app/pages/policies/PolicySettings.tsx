@@ -18,11 +18,11 @@ import MobileResponsiveWarningModal from "../../components/policies/utils/Mobile
 const { Title } = Typography;
 
 export default function PolicySettings() {
-    let { id } = useParams();
+    const { id } = useParams();
     const dispatch = useAppDispatch();
     const { setPageTitle } = useContext(DashboardContext);
 
-    let policy: Policy = useAppSelector((state) =>
+    const policy: Policy = useAppSelector((state) =>
         state.policies.publicPolicies.find(
             (p: Policy) => p.id === parseInt(id || "")
         )

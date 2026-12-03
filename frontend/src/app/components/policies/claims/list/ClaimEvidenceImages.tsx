@@ -19,7 +19,7 @@ const imageStyle: React.CSSProperties = {
 };
 
 export default function ClaimEvidenceImages({ claim }: { claim: Claim }) {
-    let evidence = claim.evidence?.filter((e) => e.evidence_type === "photo");
+    const evidence = claim.evidence?.filter((e) => e.evidence_type === "photo");
 
     return (
         <div style={{ padding: `0 1.25rem 0 0` }}>

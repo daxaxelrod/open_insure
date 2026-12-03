@@ -57,7 +57,7 @@ const PolicyLineStep: FC<Props> = memo(({ number, setAtSecondStep }) => {
     handleStep(() => {
         setAtSecondStep(true);
 
-        let policyLine = allPolicyLines.find(
+        const policyLine = allPolicyLines.find(
             (policyLine: PolicyLine) =>
                 policyLine.name === form.getFieldValue("property_type")
         );

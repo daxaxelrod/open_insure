@@ -5,12 +5,12 @@ import { Claim, Policy } from "../../../../redux/reducers/types/commonTypes";
 import colors from "../../../constants/colors";
 
 export default function PolicyClaimsBriefCard({ policy }: { policy: Policy }) {
-    let numPendingClaims = policy?.claims?.filter(
+    const numPendingClaims = policy?.claims?.filter(
         (claim) =>
             claim.approvals.length < policy.claim_approval_threshold_percentage
     ).length;
 
-    let claimsByUser = policy?.claims?.reduce(
+    const claimsByUser = policy?.claims?.reduce(
         (acc: Record<number, number>, claim: Claim) => {
             if (acc[claim.claimant]) {
                 acc[claim.claimant] += 1;
@@ -21,7 +21,7 @@ export default function PolicyClaimsBriefCard({ policy }: { policy: Policy }) {
         },
         {}
     ); // might be useful later
-    let averageClaimsPerUser =
+    const averageClaimsPerUser =
         (100 * policy?.claims?.length) / (policy?.pod?.members?.length || 1);
 
     return (
