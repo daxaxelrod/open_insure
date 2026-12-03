@@ -33,14 +33,16 @@ export default function PoolAddressSetupModal({
     const [form] = Form.useForm();
 
     const handleOk = () => {
-        form.validateFields().then((values) => {
-            dispatch(
-                patchPolicy(policy?.id, {
-                    pool_address: values.poolAddress,
-                })
-            );
-            close();
-        });
+        form.validateFields()
+            .then((values) => {
+                dispatch(
+                    patchPolicy(policy?.id, {
+                        pool_address: values.poolAddress,
+                    })
+                );
+                close();
+            })
+            .catch(() => {}); // field errors are shown inline by antd
     };
 
     const handleCancel = () => {

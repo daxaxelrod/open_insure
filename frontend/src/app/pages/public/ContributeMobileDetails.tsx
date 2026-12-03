@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import PolicyLineStats from "../../components/users/guesses/stats/PolicyLineStats";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppSelector } from "../../../redux/hooks";
@@ -18,13 +18,22 @@ export default function ContributeMobileDetails() {
 
     const hasContributed = !!activeGuess;
 
+    // The timer used to read the values captured on first render and was never
+    // cancelled, so it could redirect a user who had already navigated away.
+    const latest = useRef({ hasContributed, getStatsPending });
     useEffect(() => {
-        setTimeout(() => {
+        latest.current = { hasContributed, getStatsPending };
+    }, [hasContributed, getStatsPending]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            const { hasContributed, getStatsPending } = latest.current;
             if (!hasContributed && !getStatsPending) {
                 navigate("/contribute");
             }
         }, 3000);
-    }, []);
+        return () => clearTimeout(timer);
+    }, [navigate]);
 
     useEffect(() => {
         window.scrollTo(0, 0);

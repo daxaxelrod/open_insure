@@ -7,9 +7,10 @@ export default function PolicyDetailSkeleton() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        setTimeout(() => {
+        const timer = setTimeout(() => {
             setShowError(true);
         }, 1500);
+        return () => clearTimeout(timer);
     }, []);
 
     return showError ? (

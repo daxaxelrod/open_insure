@@ -90,7 +90,7 @@ export default function ClaimCreationForm({ policy }: ClaimCreationFormProps) {
                 );
                 setAlertCounter(alertCounter + 1);
             }
-        });
+        }).catch(() => {}); // field errors are shown inline by antd
     };
 
     const appendEvidenceIdToForm = (evidenceId: number) => {

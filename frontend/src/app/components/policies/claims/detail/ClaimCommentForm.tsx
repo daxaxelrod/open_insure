@@ -43,7 +43,7 @@ export default function ClaimCommentForm() {
                 })
             );
             form.resetFields();
-        });
+        }).catch(() => {}); // field errors are shown inline by antd
     };
 
     return (

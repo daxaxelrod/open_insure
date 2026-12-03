@@ -38,7 +38,9 @@ export default function DemoQuoteForm() {
     };
 
     const submitForm = async () => {
-        const values = await form.validateFields();
+        // antd renders field errors inline; just stop on invalid input
+        const values = await form.validateFields().catch(() => null);
+        if (!values) return;
         try {
             const result = await public_getHypotheticalQuote({
                 ...values,

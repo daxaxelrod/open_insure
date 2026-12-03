@@ -43,7 +43,8 @@ export default forwardRef(function SpacialAudio(
             sound.current.play();
         } else {
             const audioElement = new Audio(url);
-            audioElement.play();
+            // play() rejects when the browser blocks autoplay; that's fine here
+            audioElement.play().catch(() => {});
         }
     };
 
@@ -56,7 +57,7 @@ export default forwardRef(function SpacialAudio(
         return () => {
             camera.remove(listener);
         };
-    }, []);
+    }, [camera, listener]);
 
     return <positionalAudio ref={sound} args={[listener]} />;
 });

@@ -11,26 +11,23 @@ import ScrollToNextButton from "./ScrollToNextButton";
 // when you hover, a hammer appears and smashes the phone with every click.
 // each smash should play a sound and shake the camera a bit
 
+const lockScroll = (e: TouchEvent) => {
+    e.preventDefault();
+};
+
 export default function PerilousPhoneScene() {
     const [interacted, setInteracted] = useState(false);
     const isTouchDevice = useIsTouchDevice();
     const gl = useRef<HTMLDivElement | null>(null);
 
-    const lockScroll = (e: any) => {
-        e.preventDefault();
-    };
-
     useEffect(() => {
-        if (isTouchDevice) {
-            gl.current?.addEventListener("touchstart", lockScroll, {
-                passive: false,
-            });
-        }
-
+        // capture the node: gl.current is already null when the cleanup runs
+        // on unmount, so the listener was never removed
+        const node = gl.current;
+        if (!isTouchDevice || !node) return;
+        node.addEventListener("touchstart", lockScroll, { passive: false });
         return () => {
-            if (isTouchDevice) {
-                gl.current?.removeEventListener("touchstart", lockScroll);
-            }
+            node.removeEventListener("touchstart", lockScroll);
         };
     }, [isTouchDevice]);
 

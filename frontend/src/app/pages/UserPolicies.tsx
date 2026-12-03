@@ -110,9 +110,10 @@ const ClaimsTab = ({ count }: { count: number }) => {
     const [shouldShow, setShouldShow] = useState(false);
 
     useEffect(() => {
-        setTimeout(() => {
+        const timer = setTimeout(() => {
             setShouldShow(true);
         }, 600);
+        return () => clearTimeout(timer);
     }, []);
 
     return (

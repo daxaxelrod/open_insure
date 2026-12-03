@@ -58,7 +58,8 @@ export default function AssetGuessForm({
     const [form] = Form.useForm();
 
     const submitForm = async () => {
-        const values = await form.validateFields();
+        const values = await form.validateFields().catch(() => null);
+        if (!values) return;
         const {
             property_type,
             property_make,
