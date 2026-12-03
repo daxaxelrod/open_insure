@@ -27,7 +27,7 @@ export default function UserPolicyCalendar({
         let listData: CalendarItem[] = [];
         policies.forEach((policy) => {
             // Policy start/end dates
-            if (dayjs(policy.coverage_start_date).isSame(value)) {
+            if (dayjs(policy.coverage_start_date).isSame(value, "day")) {
                 listData.push({
                     type: "success",
                     content: `${policy.name} starts`,
@@ -37,7 +37,7 @@ export default function UserPolicyCalendar({
             // Premium due dates
             policy.premiums.forEach((premium) => {
                 if (
-                    dayjs(premium.due_date).isSame(value) &&
+                    dayjs(premium.due_date).isSame(value, "day") &&
                     premium.payer === currentUser?.id
                 ) {
                     if (premium.paid) {

@@ -20,14 +20,15 @@ export default function PolicyClaimsList() {
     const policy = policies.find((p: Policy) => p.id === policyId);
     const [newestFirst, setNewestFirst] = useState(true);
 
+    // Copy before sorting: store state is frozen, so sorting it in place throws.
     const claims = useAppSelector(
         (state) => state.claims.claims?.[policyId]
-    )?.sort((a: Claim, b: Claim) => {
-        // if (newestFirst) {
-        //     result = dayjs(b.created_at).isBefore(dayjs(a.created_at));
-        // }
-        return dayjs(b.created_at).isAfter(dayjs(a.created_at)) ? 1 : -1;
-    });
+    )
+        ?.slice()
+        .sort(
+            (a: Claim, b: Claim) =>
+                dayjs(b.created_at).valueOf() - dayjs(a.created_at).valueOf()
+        );
 
     const goToClaimSetup = () => {
         let coverageStartDate = dayjs(policy?.coverage_start_date);

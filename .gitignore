@@ -12,4 +12,5 @@ non_tech/
 misc/
 **/.DS_Store
 
-logs/*.logstaticfiles/
+logs/*.log
+staticfiles/
