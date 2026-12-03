@@ -88,7 +88,17 @@ pipenv install
 
 ### Docker
 
-Build command `docker build -t insure .`
+Requires Docker with Compose v2. Create `.env` and `frontend/.env` from their `.env.example` files first.
+
+```bash
+  docker compose up --build
+```
+
+-   Backend (Python 3.13, gunicorn) on http://localhost:8000. `boot.sh` runs migrations on start. The SQLite database lives inside the container, so it is lost when the container is recreated.
+-   Frontend (static build served by nginx) on http://localhost:3000. `REACT_APP_*` values are baked in at build time from `frontend/.env`, or from build args (`docker build --build-arg REACT_APP_BACKEND_URL=... ./frontend`).
+-   gunicorn defaults to 1 worker / 4 threads (`GUNICORN_WORKERS`, `GUNICORN_THREADS`). Keep 1 worker when `IS_MAIN_SCHEDULER=True`, because every worker starts its own scheduler.
+
+To build a single image: `docker build -t insure .` (backend) or `docker build -t insure-frontend ./frontend`.
 
 ## Code Review Process
 

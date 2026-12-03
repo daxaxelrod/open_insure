@@ -1,24 +1,28 @@
-version: "3.2"
+# Local/prod-like stack. Backend uses SQLite inside the container (settings.py
+# hardcodes it), so data is lost when the container is recreated.
 services:
   backend:
     container_name: back
+    build:
+      context: .
+      dockerfile: Dockerfile
     env_file:
       - .env
-    build:
-      context: ./
-      dockerfile: Dockerfile
     ports:
       - "8000:8000"
+    restart: unless-stopped
 
   frontend:
     container_name: front
-    env_file:
-      - ./frontend/.env
     build:
-      context: ./frontend/
+      context: ./frontend
       dockerfile: Dockerfile
+      # REACT_APP_* are read from frontend/.env at build time (it is part of the
+      # build context). Override here with `args:` if needed, e.g.
+      # args:
+      #   REACT_APP_BACKEND_URL: http://localhost:8000
     ports:
       - "3000:3000"
-    stdin_open: true
     depends_on:
-      - back
+      - backend
+    restart: unless-stopped

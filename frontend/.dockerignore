@@ -1,0 +1,14 @@
+# Frontend image build context (frontend/)
+node_modules
+build
+dist
+coverage
+.git
+**/.DS_Store
+npm-debug.log*
+Dockerfile
+.dockerignore
+# frontend/.env is deliberately NOT ignored: REACT_APP_* values are public,
+# build-time-only settings that get baked into the static bundle. Build args
+# passed to `docker build` take precedence over it.
+.env.*.local

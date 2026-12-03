@@ -1,0 +1,23 @@
+# Backend image build context (repo root)
+.git
+.github
+.vscode
+.env
+.env.*
+!.env.example
+db.sqlite3
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+logs
+media
+property_images
+claim_evidence_images
+non_tech
+misc
+**/node_modules
+frontend
+mobile-app
+Dockerfile
+docker-compose.yaml
+.dockerignore
