@@ -54,5 +54,4 @@ class RenewalSerializer(ModelSerializer):
     class Meta:
         model = Renewal
         fields = "__all__"
-        read_only_fields = ("initiator", "election")
-        extra_kwargs = {"policy": {"required": False}}  # passed from url
+        read_only_fields = ("policy", "initiator", "election")  # policy comes from the url

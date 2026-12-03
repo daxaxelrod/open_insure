@@ -12,7 +12,7 @@ class ImageSerializer(ModelSerializer):
     class Meta:
         model = PropertyImage
         fields = "__all__"
-        read_only_fields = ["album"]
+        read_only_fields = ["album", "owner"]
 
 
 class AlbumSerializer(ModelSerializer):

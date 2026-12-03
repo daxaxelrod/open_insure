@@ -56,9 +56,18 @@ class PremiumSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-
-        class Meta:
-            ordering = ["-due_date"]
+        # members can only toggle `paid`; who owes what, and when, is computed server side
+        read_only_fields = [
+            "id",
+            "policy",
+            "amount",
+            "payer",
+            "due_date",
+            "paid_date",
+            "marked_paid_by",
+            "created_at",
+            "updated_at",
+        ]
 
 
 class PolicyCloseoutSerializer(serializers.ModelSerializer):
@@ -80,6 +89,28 @@ class PolicySerializer(serializers.ModelSerializer):
     available_underlying_insured_types = MultipleChoiceField(
         choices=UNDERLYING_INSURED_TYPE
     )
+
+    def validate_pod(self, pod):
+        if self.instance is not None:
+            if pod != self.instance.pod:
+                raise serializers.ValidationError(
+                    "A policy cannot be moved to a different pod."
+                )
+            return pod
+        request = self.context.get("request")
+        if pod is not None:
+            if request is None or not pod.members.filter(pk=request.user.pk).exists():
+                raise serializers.ValidationError(
+                    "You must be a member of a pod to create a policy for it."
+                )
+            if pod.has_policy():
+                raise serializers.ValidationError("This pod already has a policy.")
+        return pod
+
+    def validate_claim_approval_threshold_percentage(self, value):
+        if not 1 <= value <= 100:
+            raise serializers.ValidationError("Must be between 1 and 100.")
+        return value
 
     # coverage start date should be immutable
     def validate_coverage_start_date(self, value):
@@ -112,6 +143,9 @@ class PolicySerializer(serializers.ModelSerializer):
     class Meta:
         model = Policy
         fields = "__all__"
+        # pool_balance mirrors escrow and only moves via premium/payout endpoints;
+        # escrow_manager is assigned at creation (controls claim payouts)
+        read_only_fields = ["pool_balance", "escrow_manager"]
 
 
 class FullPolicySerializer(serializers.ModelSerializer):
@@ -160,6 +194,13 @@ class RiskSerializer(serializers.ModelSerializer):
             "content_object",
             "premium_amount",
             "risk_score",
+            "value_at_risk",
+            "is_premium_amount_overridden",
+            "premium_amount_overridden_on",
+            # set server side when the property object is created; writable
+            # values would let a user attach (and then edit) someone else's property
+            "content_type",
+            "object_id",
         )
         fields = "__all__"
 

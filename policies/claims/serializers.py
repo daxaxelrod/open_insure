@@ -46,6 +46,8 @@ class ClaimApprovalSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClaimApproval
         fields = "__all__"
+        # a voter may only cast/change their own ballot on the claim it was issued for
+        read_only_fields = ["claim", "approver", "approved_on", "created_at", "updated_at"]
 
 
 class ClaimEvidenceSerializer(serializers.ModelSerializer):
@@ -71,10 +73,34 @@ class ClaimSerializer(serializers.ModelSerializer):
     def get_is_approved(self, obj):
         return obj.is_approved()
 
+    def get_fields(self):
+        fields = super().get_fields()
+        evidence = fields.get("evidence")
+        request = self.context.get("request")
+        if evidence is not None and not evidence.read_only:
+            # only the requester's own evidence, uploaded to this policy, can be attached
+            queryset = ClaimEvidence.objects.none()
+            if request and request.user.is_authenticated:
+                queryset = ClaimEvidence.objects.filter(owner=request.user)
+                if policy := self.context.get("policy"):
+                    queryset = queryset.filter(policy=policy)
+            evidence.child_relation.queryset = queryset
+        return fields
+
+    def validate_amount(self, value):
+        if self.instance and value != self.instance.amount:
+            raise serializers.ValidationError(
+                "The amount of a claim cannot be changed once it has been filed."
+            )
+        return value
+
     def validate(self, attrs):
 
-        # check against policy payout limits
-        if policy := attrs.get("policy"):
+        # check against policy payout limits.
+        # The policy always comes from the URL (via the view), never the payload,
+        # so the checks below can't be dodged by naming a different policy.
+        policy = self.context.get("policy") if self.instance is None else None
+        if policy:
             if policy.claim_payout_limit:
                 if policy.claim_payout_limit < attrs.get("amount"):
                     raise serializers.ValidationError(
@@ -142,7 +168,14 @@ class ClaimSerializer(serializers.ModelSerializer):
     class Meta:
         model = Claim
         fields = "__all__"
-        read_only_fields = ["paid_on"]
+        read_only_fields = [
+            "policy",
+            "paid_on",
+            "approved_on",
+            "is_claim_invalid",
+            "created_at",
+            "updated_at",
+        ]
 
 
 class FullClaimSerializer(ClaimSerializer):
@@ -154,13 +187,14 @@ class ClaimViewSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClaimView
         fields = "__all__"
+        read_only_fields = ["claim", "viewer"]
 
 
 class ClaimCommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClaimComment
         fields = "__all__"
-        read_only_fields = ["commenter"]
+        read_only_fields = ["claim", "commenter"]
 
 
 class FullClaimApprovalSerializer(FieldExcludableModelSerializer):

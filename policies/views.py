@@ -8,7 +8,12 @@ from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from rest_framework.mixins import UpdateModelMixin
 from rest_framework.views import APIView
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_403_FORBIDDEN
-from rest_framework.generics import RetrieveUpdateDestroyAPIView, RetrieveUpdateAPIView
+from rest_framework.generics import (
+    RetrieveAPIView,
+    RetrieveUpdateDestroyAPIView,
+    RetrieveUpdateAPIView,
+)
+from django.shortcuts import get_object_or_404
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
@@ -17,15 +22,17 @@ from rest_framework.filters import SearchFilter
 from policies.paginators import StandardResultsSetPagination
 from policies.models import Policy, PolicyRiskSettings, Premium, Risk
 from policies.permissions import (
+    CanAccessPolicy,
     InPolicyPod,
-    InPolicyPremiumPod,
     IsPhotoOwner,
     InRiskSettingsPolicyPod,
+    IsPolicyMemberOrPublicReadOnly,
+    get_url_policy,
 )
 from policies.premiums import schedule_premiums
 from policies.risk.emails import send_risk_update_email
 from policies.risk.models import PhoneRisk, PropertyImage, get_model_for_risk_type
-from policies.risk.permissions import IsRiskOwner
+from policies.risk.permissions import IsRiskOwner, IsRiskOwnerOrReadOnly
 from policies.risk.risk_scores import compute_premium_amount, compute_risk_score
 from policies.risk.serializers import (
     AlbumSerializer,
@@ -92,6 +99,9 @@ class PolicyViewSet(ModelViewSet):
                         "message": "Could not create pod which is required for a new policy",
                     }
                 )
+        else:
+            # pod membership/availability is checked in PolicySerializer.validate_pod
+            serializer.save(escrow_manager=self.request.user)
 
     @action(detail=True, methods=["POST"], permission_classes=[IsAuthenticated])
     def join(self, request, pk=None):
@@ -127,10 +137,14 @@ class PolicyViewSet(ModelViewSet):
         )
 
 
-class PremiumViewSet(RetrieveUpdateDestroyAPIView):
-    queryset = Premium.objects.all()
+class PremiumViewSet(RetrieveAPIView):
+    # Read only: marking premiums paid goes through PolicyPremiumViewSet, which keeps
+    # the policy pool_balance in sync.
     serializer_class = PremiumSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Premium.objects.filter(policy__pod__members=self.request.user)
 
     # premiums are paid to the publicly available escrow account
     # available on the policy detail page
@@ -143,10 +157,11 @@ class RiskSettingsViewSet(RetrieveUpdateAPIView):
     lookup_url_kwarg = "policy_id"
 
     def get_object(self):
-        try:
-            return PolicyRiskSettings.objects.get(policy__id=self.kwargs["policy_id"])
-        except PolicyRiskSettings.DoesNotExist:
-            raise ValidationError({"message": "Risk settings not found"})
+        risk_settings = get_object_or_404(
+            PolicyRiskSettings, policy__id=self.kwargs["policy_id"]
+        )
+        self.check_object_permissions(self.request, risk_settings)
+        return risk_settings
 
     def perform_update(self, serializer):
         # dont allow risk settings to change if the policy is already active
@@ -203,12 +218,10 @@ class RiskSettingsHyptotheticalApiView(APIView):
         returns:
             user_id -> hypothetical_premium
         """
-        try:
-            risk_settings = PolicyRiskSettings.objects.get(
-                policy__id=self.kwargs["policy_id"]
-            )
-        except PolicyRiskSettings.DoesNotExist:
-            raise ValidationError({"message": "Risk settings not found"})
+        risk_settings = get_object_or_404(
+            PolicyRiskSettings, policy__id=self.kwargs["policy_id"]
+        )
+        self.check_object_permissions(request, risk_settings)
         risk_settings_serializer = PolicyRiskSettingsSerializer(data=request.data)
         risk_settings_serializer.is_valid(raise_exception=True)
         # DO NOT SAVE THE RISK SETTINGS
@@ -230,13 +243,16 @@ class RiskSettingsHyptotheticalApiView(APIView):
 
 
 class PolicyRiskViewSet(ModelViewSet):
+    # anyone who can see the policy can read its risks and create their own;
+    # only the owner of a risk can change it, quote it or add photos to it
     serializer_class = RiskSerializer
+    permission_classes = [IsAuthenticated & CanAccessPolicy & IsRiskOwnerOrReadOnly]
 
     def get_queryset(self):
-        return Risk.objects.filter(policy=self.kwargs["policy_pk"])
+        return Risk.objects.filter(policy=get_url_policy(self))
 
     def perform_create(self, serializer):
-        policy = Policy.objects.get(id=self.kwargs["policy_pk"])
+        policy = get_url_policy(self)
 
         kwargs = {"underlying_insured_type": None}
 
@@ -284,7 +300,12 @@ class PolicyRiskViewSet(ModelViewSet):
 
         return Response(RiskSerializer(risk).data, status=HTTP_200_OK)
 
-    @action(detail=True, methods=["GET"], permission_classes=[IsAuthenticated])
+    # GET, but it writes the premium (and may schedule premiums): owner only
+    @action(
+        detail=True,
+        methods=["GET"],
+        permission_classes=[IsAuthenticated & CanAccessPolicy & IsRiskOwner],
+    )
     def quote(self, *args, **kwargs):
         risk: Risk = self.get_object()
         # make sure the risk's content_object is filled out
@@ -312,7 +333,11 @@ class PolicyRiskViewSet(ModelViewSet):
 
         return Response(self.get_serializer(risk).data, status=HTTP_200_OK)
 
-    @action(detail=True, methods=["POST"], permission_classes=[IsAuthenticated])
+    @action(
+        detail=True,
+        methods=["POST"],
+        permission_classes=[IsAuthenticated & CanAccessPolicy & IsRiskOwner],
+    )
     def upload_image(self, *args, **kwargs):
         risk: Risk = self.get_object()
         if not risk.content_object:
@@ -345,10 +370,10 @@ class RiskViewSet(ModelViewSet):
 # nested under policies router
 class PolicyPremiumViewSet(UpdateModelMixin, ReadOnlyModelViewSet):
     serializer_class = PremiumSerializer
-    permission_classes = [IsAuthenticated & InPolicyPremiumPod]
+    permission_classes = [IsAuthenticated & IsPolicyMemberOrPublicReadOnly]
 
     def get_queryset(self):
-        return Premium.objects.filter(policy=self.kwargs["policy_pk"])
+        return Premium.objects.filter(policy=get_url_policy(self))
 
     def perform_update(self, serializer):
         kwargs = {}

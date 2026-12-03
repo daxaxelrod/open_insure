@@ -3,7 +3,7 @@ from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_400_BAD_REQUEST, HTTP_403_FORBIDDEN, HTTP_201_CREATED
 from rest_framework.decorators import action
-from rest_framework.generics import RetrieveUpdateDestroyAPIView, CreateAPIView
+from rest_framework.generics import RetrieveUpdateAPIView, CreateAPIView
 
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
@@ -11,19 +11,39 @@ from django.shortcuts import get_object_or_404
 from policies.models import Claim, ClaimApproval, ClaimComment, Policy
 from policies.claims.models import ClaimView
 from policies.claims.serializers import ClaimSerializer, ClaimApprovalSerializer, ClaimEvidenceSerializer, FullClaimSerializer, ClaimViewSerializer, ClaimCommentSerializer
-from policies.claims.permissions import InClaimPod, InClaimApprovalPod, IsNotClaimant, IsCommentOwner
+from policies.claims.permissions import InClaimPod, InClaimApprovalPod, IsNotClaimant, IsCommentOwner, IsClaimantOrReadOnly
 from policies.claims.approvals import conditionally_create_claim_approvals, conditionally_approve_claim
+from policies.permissions import IsPolicyMember, get_url_policy
+
+
+class ClaimContextMixin:
+    """For routes nested under /policies/<policy_pk>/claims/<claim_pk>/."""
+
+    def get_url_claim(self):
+        if not hasattr(self, "_url_claim"):
+            self._url_claim = get_object_or_404(
+                Claim, pk=self.kwargs["claim_pk"], policy=get_url_policy(self)
+            )
+        return self._url_claim
 
 
 class ClaimViewSet(ModelViewSet):
-    queryset = Claim.objects.all()
     serializer_class = ClaimSerializer
-    permission_classes = [IsAuthenticated & InClaimPod]
+    permission_classes = [IsAuthenticated & InClaimPod & IsClaimantOrReadOnly]
+
+    def get_queryset(self):
+        return Claim.objects.filter(policy=get_url_policy(self))
 
     def get_serializer_class(self):
         if self.request.method in SAFE_METHODS:
             return FullClaimSerializer
         return ClaimSerializer
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if "policy_pk" in self.kwargs:
+            context["policy"] = get_url_policy(self)
+        return context
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -35,11 +55,10 @@ class ClaimViewSet(ModelViewSet):
 
 
     def perform_create(self, serializer):
-        policy = Policy.objects.get(id=self.kwargs["policy_pk"])
-        claim = serializer.save(policy=policy)
+        claim = serializer.save(policy=get_url_policy(self))
         conditionally_create_claim_approvals(claim)
 
-    @action(detail=True, methods=["post"])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated & InClaimPod])
     def payout(self, request, policy_pk=None, pk=None):
         # a route that only the escrow agent can call
         # pays out the claim (and deducts from the policy reserves)
@@ -63,20 +82,26 @@ class ClaimViewSet(ModelViewSet):
 
             claim.paid_on = timezone.now()
             claim.save()
-            
+
             return Response(data={"message": "Claim paid out", "claim": ClaimSerializer(claim).data}, status=HTTP_200_OK)
         return Response(data={"message": "Claim not approved, cannot pay out"}, status=HTTP_400_BAD_REQUEST)
-            
 
-class ClaimApprovalViewSet(RetrieveUpdateDestroyAPIView):
+
+class ClaimApprovalViewSet(RetrieveUpdateAPIView):
+    # No DELETE: removing a ballot changes the denominator of the vote tally.
     serializer_class = ClaimApprovalSerializer
     permission_classes = [IsAuthenticated & InClaimApprovalPod & IsNotClaimant]
 
     def get_queryset(self):
-        return ClaimApproval.objects.filter(approver=self.request.user)
+        return ClaimApproval.objects.filter(
+            approver=self.request.user, claim_id=self.kwargs["claim_pk"]
+        )
 
     def perform_update(self, serializer):
-        approval = serializer.save()
+        extra = {}
+        if "approved" in serializer.validated_data:
+            extra["approved_on"] = timezone.now()
+        approval = serializer.save(**extra)
         claim = approval.claim
 
         conditionally_approve_claim(claim)
@@ -91,29 +116,28 @@ class ClaimEvidenceAPIView(CreateAPIView):
     permission_classes = [IsAuthenticated & InClaimPod]
 
     def perform_create(self, serializer):
-        policy = get_object_or_404(Policy, pk=self.kwargs["policy_pk"])
-        return serializer.save(policy=policy, owner=self.request.user)
+        return serializer.save(policy=get_url_policy(self), owner=self.request.user)
 
-class ClaimCommentsViewSet(ModelViewSet):
-    
-    permission_classes = [IsAuthenticated & InClaimPod & IsCommentOwner]
+class ClaimCommentsViewSet(ClaimContextMixin, ModelViewSet):
+
+    permission_classes = [IsAuthenticated & IsPolicyMember & IsCommentOwner]
     serializer_class = ClaimCommentSerializer
 
     def perform_create(self, serializer):
-        claim = get_object_or_404(Claim, pk=self.kwargs["claim_pk"])
-        return serializer.save(claim=claim, commenter=self.request.user)
+        return serializer.save(claim=self.get_url_claim(), commenter=self.request.user)
 
     def get_queryset(self):
-        return ClaimComment.objects.filter(claim__id=self.kwargs["claim_pk"])
+        return ClaimComment.objects.filter(claim=self.get_url_claim())
 
 
-class ClaimViewModelViewSet(ModelViewSet):
-    queryset = ClaimView.objects.all()
+class ClaimViewModelViewSet(ClaimContextMixin, ModelViewSet):
+    # view records are an audit trail: they can be created and read, not edited or deleted
+    http_method_names = ["get", "post", "head", "options"]
     serializer_class = ClaimViewSerializer
-    permission_classes = [IsAuthenticated & InClaimPod]
+    permission_classes = [IsAuthenticated & IsPolicyMember]
 
     def get_queryset(self):
-        return ClaimView.objects.filter(claim__id=self.kwargs["claim_pk"])
+        return ClaimView.objects.filter(claim=self.get_url_claim())
 
     def perform_create(self, serializer):
-        serializer.save(viewer=self.request.user)
+        serializer.save(claim=self.get_url_claim(), viewer=self.request.user)
