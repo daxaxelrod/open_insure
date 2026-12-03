@@ -170,10 +170,11 @@ staging its own backend URL, staging needs its own frontend build.
   app, id 15368, so other integrations can't spoof them);
 - no force pushes, no deletion, linear history.
 
-**When new CI jobs land** (the e2e/Playwright and Postgres jobs in
-`django.yml`), add their check names (the job `name:`, as shown on a PR) to
-`required_status_checks` and rerun the script. A required check that never
-reports blocks every PR, so add names only after the job has run on `master`.
+**Apply the ruleset only after PR #9 (and this PR) are merged.** The required
+check names (`Django tests (Python 3.13)`, `Django tests (Postgres)`,
+`Frontend build`, `E2E smoke (Playwright)`) come from #9's `django.yml`. A
+required check that never reports blocks every PR, so when CI jobs are added
+or renamed, update `required_status_checks` to match and rerun the script.
 
 **Bypass:** repository admins can bypass *in pull requests only*
 (`bypass_mode: pull_request`). David can merge his own PR without a second
