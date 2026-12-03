@@ -1,9 +1,13 @@
 import json
+from functools import lru_cache
+from pathlib import Path
+
 from pods.models import Education, Experience, Interest, RegionInfo, User
-from linkedin_scraper import Person
 
 # source data sets
 # region_info https://corgis-edu.github.io/corgis/json/state_crime/
+STATE_CRIME_DATA_PATH = Path(__file__).resolve().parent / "2019_ranked_state_crime.json"
+NUMBER_OF_RANKED_STATES = 52
 
 
 def get_reputation_from_background(user: User):
@@ -11,8 +15,8 @@ def get_reputation_from_background(user: User):
     experience = user.experiences.all()
     interests = user.interests.all()
     try:
-        # 1:1 relationship
-        region_info = user.region_info.get()
+        # 1:1 relationship, the reverse accessor returns the object itself
+        region_info = user.region_info
     except RegionInfo.DoesNotExist:
         region_info = None
 
@@ -27,15 +31,16 @@ def get_reputation_from_background(user: User):
     if region_info:
         total_score += determine_region_info_score(region_info)
 
-    
     return total_score
+
 
 def determine_edu_score(education: list[Education]):
     has_bachelors = False
     for edu in education:
-        if edu.institution_name.includes("University") or edu.institution_name.includes("College"):
+        name = edu.institution_name or ""
+        if "University" in name or "College" in name:
             has_bachelors = True
-    
+
     if has_bachelors:
         return 25
     else:
@@ -52,11 +57,14 @@ def determine_interest_score(interests: list[Interest]):
     return 0
 
 
-def determine_region_info_score(region_info: list[RegionInfo]):
-    referenceData = json.load(open("./2019_ranked_state_crime.json"))
-    state = region_info.state
-    crime_rank = referenceData[state]["Rank"]
-    return (52 - crime_rank / 52) * 25
+@lru_cache(maxsize=1)
+def _state_crime_ranks() -> dict[str, int]:
+    with open(STATE_CRIME_DATA_PATH) as f:
+        return {row["State"]: row["Rank"] for row in json.load(f)}
 
-    
 
+def determine_region_info_score(region_info: RegionInfo):
+    crime_rank = _state_crime_ranks().get(region_info.state)
+    if crime_rank is None:
+        return 0
+    return (NUMBER_OF_RANKED_STATES - crime_rank) / NUMBER_OF_RANKED_STATES * 25

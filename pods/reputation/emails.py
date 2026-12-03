@@ -40,4 +40,8 @@ def notify_user_that_audit_is_complete(
     )
     message.attach_alternative(html_message, "text/html")
 
-    message.send()
+    # the audit is already saved; a mail outage shouldn't turn that into a 500
+    try:
+        message.send()
+    except Exception:
+        logger.exception("Failed to send audit completion email to user %s", user.id)

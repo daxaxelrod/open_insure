@@ -12,6 +12,7 @@ from rest_framework.status import (
     HTTP_200_OK,
     HTTP_201_CREATED,
     HTTP_400_BAD_REQUEST,
+    HTTP_502_BAD_GATEWAY,
 )
 from rest_framework.permissions import (
     IsAuthenticated,
@@ -151,7 +152,17 @@ class PodViewSet(ModelViewSet):
         )
         message.attach_alternative(html_message, "text/html")
 
-        message.send()
+        try:
+            message.send()
+        except Exception:
+            logger.exception("Failed to send pod invite %s", invite.id)
+            # the invitee never received the token, so don't leave it usable
+            invite.is_revoked_by_system = True
+            invite.save(update_fields=["is_revoked_by_system", "updated_at"])
+            return Response(
+                {"message": "We couldn't send your invite email. Please try again."},
+                status=HTTP_502_BAD_GATEWAY,
+            )
 
         return Response({"message": "Your invite has been send!"}, status=HTTP_200_OK)
 

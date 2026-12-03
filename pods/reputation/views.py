@@ -1,4 +1,5 @@
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
+from django.utils.http import url_has_allowed_host_and_scheme
 from rest_framework.status import (
     HTTP_200_OK,
     HTTP_400_BAD_REQUEST,
@@ -21,7 +22,12 @@ class ReputationAuditView(APIView):
         user = request.user
         if pk != user.id:
             return Response({"message": "You can only request a reputation audit for yourself"}, status=HTTP_400_BAD_REQUEST)
-        latest_reputation = user.reputation_results.latest("created_at")
+        latest_reputation = user.reputation_results.order_by("-created_at").first()
+        if latest_reputation is None:
+            return Response(
+                {"message": "You don't have a reputation score to audit yet"},
+                status=HTTP_400_BAD_REQUEST,
+            )
 
         reputation_audit, created = ReputationAudit.objects.get_or_create(
             user=user, latest_reputation=latest_reputation
@@ -47,7 +53,7 @@ class AdminReputationAuditView(APIView):
 
     def post(self, request, pk):
         admin_user = request.user
-        reputation_audit = ReputationAudit.objects.get(pk=pk)
+        reputation_audit = get_object_or_404(ReputationAudit, pk=pk)
         reputation_audit.performed_by = admin_user
         reputation_audit.performed_on = timezone.now()
 
@@ -56,11 +62,13 @@ class AdminReputationAuditView(APIView):
         notify_user_that_audit_is_complete(
             reputation_audit.user, reputation_audit)
 
-        payload = {
-            "message": "Reputation audit marked as complete",
-            "status": "success",
-        }
         messages.add_message(request, messages.SUCCESS,
                              "Reputation audit marked as complete")
 
-        return redirect(request.META.get('HTTP_REFERER', '/admin/pods/reputationaudit/'))
+        # only follow the Referer back into this site (no open redirect)
+        referer = request.META.get("HTTP_REFERER")
+        if not url_has_allowed_host_and_scheme(
+            referer, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            referer = "/admin/pods/reputationaudit/"
+        return redirect(referer)

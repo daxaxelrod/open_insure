@@ -15,9 +15,34 @@ def z_score_from_confidence(confidence):
     return z_score
 
 
+EMPTY_SUMMARY_KEYS = [
+    "sum",
+    "mean",
+    "median",
+    "standard_deviation",
+    "variance",
+    "minimum_value",
+    "maximum_value",
+    "25th_percentile",
+    "75th_percentile",
+    "confidence_interval",
+]
+
+
 def calculate_summary_statistics(data):
-    data_array = np.array(data)
-    data_array = data_array[data_array != None]
+    values = [value for value in data if value is not None]
+    desired_confidence = settings.DESIRED_CONTRIBUTION_TO_PREMIUM_CONFIDENCE_LEVEL
+    if not values:
+        # numpy returns NaN (or raises, for min/max/percentile) on empty input,
+        # and NaN is not valid JSON
+        return {
+            "count": 0,
+            **{key: None for key in EMPTY_SUMMARY_KEYS},
+            "z_scores": [],
+            "required_count_for_desired_confidence": None,
+            "desired_confidence": desired_confidence,
+        }
+    data_array = np.array(values, dtype=float)
 
     count = len(data_array)
     mean = np.mean(data_array)
@@ -33,14 +58,13 @@ def calculate_summary_statistics(data):
     else:
         z_scores = (data_array - mean) / std_dev
 
-    desired_confidence = settings.DESIRED_CONTRIBUTION_TO_PREMIUM_CONFIDENCE_LEVEL
     desired_z_score = z_score_from_confidence(desired_confidence)
 
     try:
         required_count_for_desired_confidence = int(
             np.ceil((desired_z_score * std_dev / (desired_confidence * mean)) ** 2)
         )
-    except (ValueError, ZeroDivisionError) as e:
+    except (ValueError, ZeroDivisionError, OverflowError):
         required_count_for_desired_confidence = 100
 
     confidence_interval = (
@@ -50,7 +74,7 @@ def calculate_summary_statistics(data):
 
     summary = {
         "count": count,
-        "sum": sum(data_array),
+        "sum": np.sum(data_array),
         "mean": mean,
         "median": median,
         "standard_deviation": std_dev,
@@ -71,7 +95,8 @@ def calculate_summary_statistics(data):
 def generate_summary_stats_for_policy_line(
     guesses: typing.List[PropertyLifeExpectancyGuess],
 ):
-    count = guesses.count()
+    guesses = list(guesses)
+    count = len(guesses)
     asset_values = [guess.purchase_price for guess in guesses]
     loss_rates = [guess.yearly_loss_rate_bsp for guess in guesses]
     all_manufacturers = [
@@ -87,19 +112,20 @@ def generate_summary_stats_for_policy_line(
 
     loss_cost_by_loss_count_by_avg_age = []
     for guess in guesses:
-        loss_count = guess.losses.count()
+        # .all() so a prefetch_related("losses") on the caller's queryset is used
+        losses = list(guess.losses.all())
+        loss_count = len(losses)
         purchase_date = guess.purchase_date
 
         loss_days = []
         total_loss_amount = 0
 
-        for loss in guess.losses.all():
-            loss_days.append((loss.loss_date - purchase_date).days)
+        for loss in losses:
+            if purchase_date is not None:
+                loss_days.append((loss.loss_date - purchase_date).days)
             total_loss_amount += loss.loss_amount
 
-        average_age_of_loss = np.mean(loss_days)
-        if np.isnan(average_age_of_loss):
-            average_age_of_loss = 0.0
+        average_age_of_loss = float(np.mean(loss_days)) if loss_days else 0.0
         total_value_lost = total_loss_amount
 
         loss_cost_by_loss_count_by_avg_age.append(
