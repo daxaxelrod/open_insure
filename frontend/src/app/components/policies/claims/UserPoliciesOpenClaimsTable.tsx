@@ -18,7 +18,6 @@ interface ClaimRowType extends Claim {
 
 export default function UserPoliciesOpenClaimsTable() {
     const userPolicies = useAppSelector((state) => state.policies.userPolicies);
-    console.log("userPolicies", userPolicies);
 
     const allOpenClaims =
         userPolicies

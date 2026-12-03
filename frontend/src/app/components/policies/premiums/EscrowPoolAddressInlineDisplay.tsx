@@ -39,7 +39,7 @@ export default function EscrowPoolAddressInlineDisplay({
             <a
                 target={"_blank"}
                 onClick={(event) => event.stopPropagation()}
-                href={`https://account.venmo.com/u/${address}`}
+                href={`https://account.venmo.com/u/${encodeURIComponent(address)}`}
                 rel="noreferrer"
                 style={{
                     display: "flex",

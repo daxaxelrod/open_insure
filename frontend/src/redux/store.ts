@@ -61,7 +61,7 @@ const reducers = combineReducers({
 // policies/claims/premiums aren't left in persisted localStorage or shown to
 // the next user. persistReducer re-attaches its own `_persist` marker; auth
 // handles LOGOUT itself (it has its own nested persist config).
-const rootReducer: typeof reducers = (state, action) =>
+export const rootReducer: typeof reducers = (state, action) =>
     reducers(
         action.type === LOGOUT && state ? ({ auth: state.auth } as any) : state,
         action

@@ -4,10 +4,13 @@ import { User } from "../../../../redux/reducers/types/commonTypes";
 import { LinkedinOutlined, TwitterOutlined } from "@ant-design/icons";
 import colors from "../../../constants/colors";
 import dayjs from "../../../utils/dayjs";
+import { safeExternalUrl } from "../../../utils/urlUtils";
 
 const { Title, Paragraph } = Typography;
 
 export default function UserHeader({ user }: { user: User }) {
+    const linkedinUrl = safeExternalUrl(user?.linkedin_url);
+    const twitterUrl = safeExternalUrl(user?.twitter_url);
     return (
         <div
             style={{
@@ -25,20 +28,20 @@ export default function UserHeader({ user }: { user: User }) {
                     marginBottom: ".25rem",
                 }}
             >
-                {user?.linkedin_url ? (
+                {linkedinUrl ? (
                     <a
                         target="_blank"
                         rel="noopener noreferrer"
-                        href={user.linkedin_url}
+                        href={linkedinUrl}
                     >
                         <LinkedinOutlined style={{ color: colors.linkColor }} />
                     </a>
                 ) : null}
-                {user?.twitter_url ? (
+                {twitterUrl ? (
                     <a
                         target="_blank"
                         rel="noopener noreferrer"
-                        href={user.twitter_url}
+                        href={twitterUrl}
                     >
                         <TwitterOutlined style={{ color: colors.linkColor }} />
                     </a>
