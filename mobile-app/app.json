@@ -6,13 +6,7 @@
         "orientation": "portrait",
         "icon": "./assets/icon.png",
         "userInterfaceStyle": "light",
-        "splash": {
-            "image": "./assets/splash.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#ffffff"
-        },
         "scheme": "open-insure",
-        "assetBundlePatterns": ["**/*"],
         "ios": {
             "supportsTablet": true
         },
@@ -23,8 +17,20 @@
             }
         },
         "web": {
-            "favicon": "./assets/favicon.png"
+            "favicon": "./assets/favicon.png",
+            "output": "static"
         },
-        "plugins": ["expo-router"]
+        "plugins": [
+            "expo-router",
+            "expo-status-bar",
+            [
+                "expo-splash-screen",
+                {
+                    "image": "./assets/splash.png",
+                    "resizeMode": "contain",
+                    "backgroundColor": "#ffffff"
+                }
+            ]
+        ]
     }
 }
