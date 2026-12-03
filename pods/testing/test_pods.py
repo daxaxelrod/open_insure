@@ -1,3 +1,4 @@
+from datetime import timezone as dt_timezone
 from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.test import TestCase, Client
@@ -35,7 +36,7 @@ class PodTestCase(TestCase):
 
         created_pod = Pod.objects.get(id=_json["id"])
 
-        self.assertEquals(response.status_code, HTTP_201_CREATED)
+        self.assertEqual(response.status_code, HTTP_201_CREATED)
         self.assertIn(self.main_user, created_pod.members.all())
 
     def test_block_new_user_can_join_if_pod_is_full(self):
@@ -54,8 +55,8 @@ class PodTestCase(TestCase):
             f"/api/v1/policies/{policy.id}/join/", {}, content_type="application/json"
         )
 
-        self.assertEquals(response.status_code, HTTP_403_FORBIDDEN)
-        self.assertEquals(pod.members.count(), 2)
+        self.assertEqual(response.status_code, HTTP_403_FORBIDDEN)
+        self.assertEqual(pod.members.count(), 2)
         self.assertNotIn(new_user, pod.members.all())
 
     def test_pod_member_can_join_if_not_full(self):
@@ -73,8 +74,8 @@ class PodTestCase(TestCase):
         client.login(username=new_user.username, password="password")
         response = client.post(f"/api/v1/policies/{policy.id}/join/", {})
 
-        self.assertEquals(response.status_code, HTTP_201_CREATED)
-        self.assertEquals(self.pod.members.count(), 3)
+        self.assertEqual(response.status_code, HTTP_201_CREATED)
+        self.assertEqual(self.pod.members.count(), 3)
         self.assertIn(new_user, self.pod.members.all())
 
     # And the award for the worst test name goes to...
@@ -90,7 +91,7 @@ class PodTestCase(TestCase):
             allow_joiners_after_policy_start=False,  # key for this test
         )
         pod.members.add(self.member_user)
-        the_past = timezone.datetime(2022, 1, 1, tzinfo=timezone.utc)
+        the_past = timezone.datetime(2022, 1, 1, tzinfo=dt_timezone.utc)
         start_date, policy = create_test_policy(pod, the_past)
 
         new_user = User.objects.create_user(
@@ -102,11 +103,11 @@ class PodTestCase(TestCase):
         with patch.object(
             timezone,
             "now",
-            return_value=timezone.datetime(2022, 3, 1, tzinfo=timezone.utc),
+            return_value=timezone.datetime(2022, 3, 1, tzinfo=dt_timezone.utc),
         ):
             response = client.post(f"/api/v1/policies/{policy.id}/join/", {})
 
-            self.assertEquals(response.status_code, HTTP_403_FORBIDDEN)
-            self.assertEquals(policy.is_policy_active(), True)
-            self.assertEquals(pod.members.count(), 2)
+            self.assertEqual(response.status_code, HTTP_403_FORBIDDEN)
+            self.assertEqual(policy.is_policy_active(), True)
+            self.assertEqual(pod.members.count(), 2)
             self.assertNotIn(new_user, pod.members.all())

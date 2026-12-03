@@ -56,14 +56,14 @@ claim_view_router.register(
 
 urlpatterns = [
     re_path(
-        "policies/(?P<policy_id>\d+)/risk_settings/$", RiskSettingsViewSet.as_view()
+        r"policies/(?P<policy_id>\d+)/risk_settings/$", RiskSettingsViewSet.as_view()
     ),
     re_path(
-        "policies/(?P<policy_id>\d+)/risk_settings/hypothetical/$",
+        r"policies/(?P<policy_id>\d+)/risk_settings/hypothetical/$",
         RiskSettingsHyptotheticalApiView.as_view(),
     ),
     re_path(
-        "policies/(?P<policy_pk>\d+)/claim_evidence/$",
+        r"policies/(?P<policy_pk>\d+)/claim_evidence/$",
         ClaimEvidenceAPIView.as_view(),
         name="policy-claim-evidence",
     ),  # todo, standardize to policy_pk

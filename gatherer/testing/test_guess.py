@@ -56,13 +56,13 @@ class GuessTestCase(TestCase):
         guesses = PropertyLifeExpectancyGuess.objects.all()
         losses = PropertyLifeLossGuess.objects.all()
 
-        self.assertEquals(response.status_code, HTTP_201_CREATED)
+        self.assertEqual(response.status_code, HTTP_201_CREATED)
 
-        self.assertEquals(len(guesses), 1)
-        self.assertEquals(len(losses), 1)
+        self.assertEqual(len(guesses), 1)
+        self.assertEqual(len(losses), 1)
         self.assertIsNotNone(guesses[0].age_of_ownership)
-        self.assertEquals(guesses[0].property_type.id, self.handbag_property.id)
-        self.assertEquals(guesses[0].yearly_loss_rate_bsp, assumed_loss_rate)
+        self.assertEqual(guesses[0].property_type.id, self.handbag_property.id)
+        self.assertEqual(guesses[0].yearly_loss_rate_bsp, assumed_loss_rate)
 
     def test_guess_with_multiple_years_of_history(self):
         # bag was bought 2 years ago for $1000
@@ -99,13 +99,13 @@ class GuessTestCase(TestCase):
         guesses = PropertyLifeExpectancyGuess.objects.all()
         losses = PropertyLifeLossGuess.objects.all()
 
-        self.assertEquals(response.status_code, HTTP_201_CREATED)
+        self.assertEqual(response.status_code, HTTP_201_CREATED)
 
-        self.assertEquals(len(guesses), 1)
-        self.assertEquals(len(losses), 1)
+        self.assertEqual(len(guesses), 1)
+        self.assertEqual(len(losses), 1)
         self.assertIsNotNone(guesses[0].age_of_ownership)
-        self.assertEquals(guesses[0].property_type.id, self.handbag_property.id)
-        self.assertEquals(guesses[0].yearly_loss_rate_bsp, assumed_loss_rate_per_year)
+        self.assertEqual(guesses[0].property_type.id, self.handbag_property.id)
+        self.assertEqual(guesses[0].yearly_loss_rate_bsp, assumed_loss_rate_per_year)
 
     def test_user_can_create_a_guess(self):
         user = User.objects.create_user("main@gmail.com", password="password")
@@ -132,14 +132,14 @@ class GuessTestCase(TestCase):
         losses = PropertyLifeLossGuess.objects.all()
         badges = user.badges.all()
 
-        self.assertEquals(response.status_code, HTTP_201_CREATED)
+        self.assertEqual(response.status_code, HTTP_201_CREATED)
 
-        self.assertEquals(len(guesses), 1)
-        self.assertEquals(len(losses), 0)
+        self.assertEqual(len(guesses), 1)
+        self.assertEqual(len(losses), 0)
         self.assertIsNotNone(guesses[0].age_of_ownership)
-        self.assertEquals(guesses[0].property_type.id, self.handbag_property.id)
-        self.assertEquals(guesses[0].guesser, user)
+        self.assertEqual(guesses[0].property_type.id, self.handbag_property.id)
+        self.assertEqual(guesses[0].guesser, user)
 
         # make sure the user got their badge
-        self.assertEquals(len(badges), 1)
-        self.assertEquals(badges[0].name, "Actuarial Contributor")
+        self.assertEqual(len(badges), 1)
+        self.assertEqual(badges[0].name, "Actuarial Contributor")

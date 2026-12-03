@@ -26,8 +26,8 @@ class PremiumsTestCase(TestCase):
             policy=self.policy, payer=self.main_user
         ).first()
 
-        self.assertEquals(first_premium.paid, False)
-        self.assertEquals(self.policy.pool_balance, 0)
+        self.assertEqual(first_premium.paid, False)
+        self.assertEqual(self.policy.pool_balance, 0)
 
         client.patch(
             f"/api/v1/policies/{self.policy.id}/premiums/{first_premium.id}/",
@@ -39,8 +39,8 @@ class PremiumsTestCase(TestCase):
         first_premium.refresh_from_db()
         self.policy.refresh_from_db()
 
-        self.assertEquals(first_premium.paid, True)
-        self.assertEquals(self.policy.pool_balance, 590)
+        self.assertEqual(first_premium.paid, True)
+        self.assertEqual(self.policy.pool_balance, 590)
 
     def test_unmarking_a_premium_as_paid_decrements_pool_balance(self):
         first_premium = Premium.objects.filter(
@@ -60,5 +60,5 @@ class PremiumsTestCase(TestCase):
         first_premium.refresh_from_db()
         self.policy.refresh_from_db()
 
-        self.assertEquals(first_premium.paid, False)
-        self.assertEquals(self.policy.pool_balance, 0)
+        self.assertEqual(first_premium.paid, False)
+        self.assertEqual(self.policy.pool_balance, 0)

@@ -1,9 +1,4 @@
-import os
 from django.apps import AppConfig
-from django.conf import settings
-
-
-scheduler = None
 
 
 class PoliciesConfig(AppConfig):
@@ -11,15 +6,10 @@ class PoliciesConfig(AppConfig):
     name = "policies"
 
     def ready(self) -> None:
-        import policies.signals
-        import policies.risk.signals
-        from policies.risk.email_scheduler import (
-            schedule_email_premium_notification_emails,
-        )
+        import policies.signals  # noqa: F401
+        import policies.risk.signals  # noqa: F401
 
-        # setup scheduler
-        if settings.IS_MAIN_SCHEDULER:
-            from open_insure.scheduler import create_scheduler
-
-            scheduler = create_scheduler()
-            schedule_email_premium_notification_emails(scheduler)
+        # NOTE: the APScheduler is intentionally NOT started here. ready() runs for
+        # every management command (migrate, test, shell, ...), and the scheduler's
+        # DjangoJobStore queries tables that may not exist yet. See
+        # open_insure/scheduler.py for where it is started.

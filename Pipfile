@@ -4,13 +4,13 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
+django = "~=5.2"
 django-environ = "*"
-django = "==4.2.6"
 djangorestframework = "*"
 django-cors-headers = "*"
-dr-cli = "*"
 djangorestframework-simplejwt = "*"
 django-apscheduler = "*"
+apscheduler = "~=3.11"
 python-dateutil = "*"
 psycopg2-binary = "*"
 django-multiselectfield = "*"
@@ -18,16 +18,19 @@ drf-nested-routers = "*"
 pillow = "*"
 numpy = "*"
 scipy = "*"
-scrapy = "*"
-linkedin-scraper = "*"
-selenium = "*"
 requests = "*"
+gunicorn = "*"
+whitenoise = "*"
+# Imported (at module load) by pods/reputation/*.py via pods/views.py.
+# linkedin-scraper 3.x is an async rewrite with a different API; stay on 2.x.
+linkedin-scraper = "~=2.11"
+selenium = "*"
+# Only used by the standalone spider in gatherer/scrapy/ (not imported by the app).
+scrapy = "*"
 
 [dev-packages]
 black = "*"
+pip-audit = "*"
 
 [requires]
-python_version = "3.11"
-
-[pipenv]
-allow_prereleases = true
+python_version = "3.13"

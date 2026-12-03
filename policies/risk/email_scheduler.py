@@ -1,7 +1,8 @@
 import logging
-from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.schedulers.base import BaseScheduler
 from django.utils import timezone
 from apscheduler.triggers.cron import CronTrigger
+from django_apscheduler import util
 from policies.models import Premium
 
 from policies.risk.emails import (
@@ -13,6 +14,7 @@ from policies.risk.emails import (
 logger = logging.getLogger(__name__)
 
 
+@util.close_old_connections
 def unpaid_premiums_due_soon_job():
     logger.info("Running job to send premium due soon emails")
     now = timezone.now()
@@ -30,6 +32,7 @@ def unpaid_premiums_due_soon_job():
 
 
 # special shout out to M who sparked this and many other great ideas
+@util.close_old_connections
 def unpaid_premiums_should_have_been_marked_as_paid_job():
     logger.info("Running job to send premium should have been marked as paid emails")
     now = timezone.now()
@@ -45,6 +48,7 @@ def unpaid_premiums_should_have_been_marked_as_paid_job():
         send_unpaid_premium_should_have_been_marked_paid(premium)
 
 
+@util.close_old_connections
 def unpaid_premiums_escrow_agent_notification_job():
     logger.info(
         "Running job to send alert to escrow agent if there are unpaid premiums"
@@ -74,7 +78,7 @@ def unpaid_premiums_escrow_agent_notification_job():
         send_unpaid_premiums_report_to_escrow_agent(escrow_agent, premiums)
 
 
-def schedule_email_premium_notification_emails(scheduler: BackgroundScheduler):
+def schedule_email_premium_notification_emails(scheduler: BaseScheduler):
     logger.info("Setting up premium email scheduling")
     scheduler.add_job(
         unpaid_premiums_due_soon_job,

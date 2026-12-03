@@ -48,10 +48,10 @@ class ClaimsTestCase(TestCase):
         response = client.post(f"/api/v1/policies/{self.policy.id}/claims/", payload)
         _json = response.json()
         
-        self.assertEquals(response.status_code, HTTP_201_CREATED)
-        self.assertEquals(_json["claimant"], self.main_user.id)
-        self.assertEquals(_json["amount"], 1000)
-        self.assertEquals(_json["paid_on"], None)
+        self.assertEqual(response.status_code, HTTP_201_CREATED)
+        self.assertEqual(_json["claimant"], self.main_user.id)
+        self.assertEqual(_json["amount"], 1000)
+        self.assertEqual(_json["paid_on"], None)
     
     def test_claim_gets_approved_when_majority_threshold_percent_dictated_by_policy_is_passed(self):
         
@@ -91,8 +91,8 @@ class ClaimsTestCase(TestCase):
 
         self.policy.refresh_from_db()
 
-        self.assertEquals(claim_creation_response.status_code, HTTP_201_CREATED)
-        self.assertEquals(member_1_approval_response.status_code, HTTP_200_OK)
+        self.assertEqual(claim_creation_response.status_code, HTTP_201_CREATED)
+        self.assertEqual(member_1_approval_response.status_code, HTTP_200_OK)
         self.assertTrue(main_user_claim.is_approved())
 
     def test_approved_claim_can_be_marked_as_paid_by_escrow_agent(self):
@@ -114,9 +114,9 @@ class ClaimsTestCase(TestCase):
         self.policy.refresh_from_db()
         claim.refresh_from_db()
         
-        self.assertEquals(claim_creation_response.status_code, HTTP_200_OK)
+        self.assertEqual(claim_creation_response.status_code, HTTP_200_OK)
         self.assertIsNotNone(claim.paid_on)
-        self.assertEquals(self.policy.pool_balance, 2500)
+        self.assertEqual(self.policy.pool_balance, 2500)
 
 
     def test_claim_creation_fails_if_user_is_not_member_of_pod(self):
@@ -132,7 +132,7 @@ class ClaimsTestCase(TestCase):
         
         num_claims_for_policy = Claim.objects.filter(policy=self.policy).count()
         
-        self.assertEquals(response.status_code, HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, HTTP_403_FORBIDDEN)
         self.assertEqual(num_claims_for_policy, 0)
 
     def test_user_cannot_create_claim_if_they_are_not_current_on_their_premiums(self):
@@ -148,7 +148,7 @@ class ClaimsTestCase(TestCase):
         response = client.post(f"/api/v1/policies/{self.policy.id}/claims/", payload)
         claims = Claim.objects.filter(policy=self.policy)
 
-        self.assertEquals(response.status_code, HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, HTTP_400_BAD_REQUEST)
         self.assertEqual(claims.count(), 0)
     
     def test_identical_claims_get_rejected(self):
@@ -168,7 +168,7 @@ class ClaimsTestCase(TestCase):
         }
         response = client.post(f"/api/v1/policies/{self.policy.id}/claims/", payload)
 
-        self.assertEquals(response.status_code, HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, HTTP_400_BAD_REQUEST)
         
     def test_claim_gets_created_with_lower_amount_if_prior_payouts_puts_user_over_lifetime_payout_limit(self):
         # if a policy has a payout limit, 
@@ -193,8 +193,8 @@ class ClaimsTestCase(TestCase):
         _json = response.json()
 
         # claim got created but amount was lowered
-        self.assertEquals(response.status_code, HTTP_201_CREATED)
-        self.assertEquals(_json["amount"], 200) 
+        self.assertEqual(response.status_code, HTTP_201_CREATED)
+        self.assertEqual(_json["amount"], 200) 
 
         
     def test_claim_instantly_rejected_if_over_policy_claim_payout_limit(self):
@@ -213,8 +213,8 @@ class ClaimsTestCase(TestCase):
         response = client.post(f"/api/v1/policies/{self.policy.id}/claims/", claim_over_limit)
         claims = Claim.objects.filter(policy=self.policy)
 
-        self.assertEquals(response.status_code, HTTP_400_BAD_REQUEST)
-        self.assertEquals(claims.count(), 0)
+        self.assertEqual(response.status_code, HTTP_400_BAD_REQUEST)
+        self.assertEqual(claims.count(), 0)
         
     def test_claim_gets_rejected_if_user_at_lifetime_payout_limit(self):
         # a user has already drawn the max they can for the policy
@@ -234,8 +234,8 @@ class ClaimsTestCase(TestCase):
         response = client.post(f"/api/v1/policies/{self.policy.id}/claims/", claim_over_limit)
         claims = Claim.objects.filter(policy=self.policy)
 
-        self.assertEquals(response.status_code, HTTP_400_BAD_REQUEST)
-        self.assertEquals(claims.count(), 1)
+        self.assertEqual(response.status_code, HTTP_400_BAD_REQUEST)
+        self.assertEqual(claims.count(), 1)
 
     def test_claim_approval_prevented_if_claimant_is_over_lifetime_policy_limit(self):
         #    ^------------^ 
@@ -277,10 +277,10 @@ class ClaimsTestCase(TestCase):
         self.policy.refresh_from_db()
         overage_claim.refresh_from_db()
         
-        self.assertEquals(member_1_approval_response.status_code, HTTP_400_BAD_REQUEST)
-        self.assertEquals(member_claim_approval.approved, None)
-        self.assertEquals(overage_claim.paid_on, None)
-        self.assertEquals(self.policy.pool_balance, 0)
+        self.assertEqual(member_1_approval_response.status_code, HTTP_400_BAD_REQUEST)
+        self.assertEqual(member_claim_approval.approved, None)
+        self.assertEqual(overage_claim.paid_on, None)
+        self.assertEqual(self.policy.pool_balance, 0)
 
     def create_evidence(self):
         uploaded = SimpleUploadedFile('small.gif', small_gif, content_type='image/gif')

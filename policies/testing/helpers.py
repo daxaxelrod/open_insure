@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone as dt_timezone
 from typing import Tuple
 from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
@@ -71,7 +71,7 @@ def create_test_risks_for_policy_members(policy: Policy):
 
 def create_test_policy(
     pod: Pod,
-    start_date: datetime = timezone.datetime(2022, 5, 29, tzinfo=timezone.utc),
+    start_date: datetime = timezone.datetime(2022, 5, 29, tzinfo=dt_timezone.utc),
 ) -> Tuple[datetime, Policy]:
     policy = Policy.objects.create(
         name="$10 Small electronics policy",
