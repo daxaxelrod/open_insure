@@ -5,7 +5,6 @@ import OpenInsureFooter from "../../components/home/Footer";
 import faqs from "../../constants/faqs";
 
 const { Title } = Typography;
-const { Panel } = Collapse;
 
 export default function FAQs() {
     return (
@@ -16,13 +15,14 @@ export default function FAQs() {
                         <Title level={2}>Frequently Asked Questions</Title>
                     </Col>
                     <Col lg={{ span: 12 }} sm={{ span: 22, offset: 2 }}>
-                        <Collapse defaultActiveKey={faqs.map((f) => f.key)}>
-                            {faqs.map((faq) => (
-                                <Panel header={faq.question} key={faq.key}>
-                                    {faq.answer}
-                                </Panel>
-                            ))}
-                        </Collapse>
+                        <Collapse
+                            defaultActiveKey={faqs.map((f) => f.key)}
+                            items={faqs.map((faq) => ({
+                                key: faq.key,
+                                label: faq.question,
+                                children: faq.answer,
+                            }))}
+                        />
                     </Col>
                 </Row>
             </div>

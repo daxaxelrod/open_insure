@@ -57,15 +57,17 @@ export default function PolicyClaimCard({ claim, policy }: props) {
                         />
                     }
                     hoverable
-                    bordered={true}
+                    variant="outlined"
                     style={{
                         minWidth: 250,
                         borderWidth: 3,
                         borderRadius: 15,
                         paddingBottom: 0,
                     }}
-                    bodyStyle={{
-                        padding: "24px 24px 12px 24px",
+                    styles={{
+                        body: {
+                            padding: "24px 24px 12px 24px",
+                        },
                     }}
                 >
                     <Row>

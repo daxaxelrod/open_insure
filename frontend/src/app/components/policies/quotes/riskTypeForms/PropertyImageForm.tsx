@@ -170,7 +170,7 @@ export default function PropertyImageForm({
                 </Col>
 
                 <Modal
-                    visible={previewVisible}
+                    open={previewVisible}
                     title={previewTitle}
                     footer={null}
                     onCancel={handleCancel}

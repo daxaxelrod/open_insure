@@ -55,7 +55,7 @@ export default function InviteFriendToPolicy({ policy }: { policy: Policy }) {
                 title="Invite a friend to join this policy"
                 okText="Send"
                 cancelText={sendAtLeastOnce ? "Close" : "Cancel"}
-                visible={visible}
+                open={visible}
                 onOk={handleOk}
                 confirmLoading={pending}
                 onCancel={handleCancel}

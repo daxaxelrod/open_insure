@@ -86,7 +86,7 @@ export default function PhoneRiskForm({
                     },
                 ]}
             >
-                <Select showArrow>
+                <Select>
                     <Select.Option value={"new"}>Brand New</Select.Option>
                     <Select.Option value={"near_perfect"}>
                         Near Perfect

@@ -373,7 +373,6 @@ export default function PolicyUnderwritingSettings({
                                         />
                                     </Tooltip>
                                     <Select
-                                        showArrow
                                         onChange={setPresetOption}
                                         value={chosenPreset || "Custom"}
                                     >

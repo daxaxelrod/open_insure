@@ -51,7 +51,7 @@ export default function PoolAddressSetupModal({
 
     return (
         <Modal
-            visible={visible}
+            open={visible}
             title={`${policy?.name}'s Escrow Address`}
             onOk={handleOk}
             onCancel={handleCancel}

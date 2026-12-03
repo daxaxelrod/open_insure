@@ -11,11 +11,15 @@ export default function PolicyMembershipSettings({
 }) {
     return (
         <BoxWithTitleLine left title="Membership Settings" level={4}>
-            <Tabs>
-                <Tabs.TabPane tab="invites" key="1">
-                    <InvitesList policy={policy} />
-                </Tabs.TabPane>
-            </Tabs>
+            <Tabs
+                items={[
+                    {
+                        key: "1",
+                        label: "invites",
+                        children: <InvitesList policy={policy} />,
+                    },
+                ]}
+            />
         </BoxWithTitleLine>
     );
 }

@@ -82,7 +82,7 @@ export default function QuoteComparison() {
                 duration: 0.5,
             }}
         >
-            <Card bordered={false}>
+            <Card variant="borderless">
                 <motion.div
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -186,9 +186,7 @@ export default function QuoteComparison() {
                                 <Tooltip
                                     color="black"
                                     placement={isMobile ? "bottom" : "rightTop"}
-                                    overlayStyle={{
-                                        minWidth: 320,
-                                    }}
+                                    styles={{ root: { minWidth: 320 } }}
                                     title={() => (
                                         <div style={{ padding: 10 }}>
                                             <div>

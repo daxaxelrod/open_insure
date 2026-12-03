@@ -87,7 +87,7 @@ export default function UserPublicPolicyMembershipsCard() {
     }
 
     return (
-        <Card bordered={true} style={{ marginTop: 10, marginBottom: 10 }}>
+        <Card variant="outlined" style={{ marginTop: 10, marginBottom: 10 }}>
             <Title level={4}>Policy Memberships</Title>
             <Table
                 columns={tableColumns}

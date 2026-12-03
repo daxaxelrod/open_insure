@@ -253,39 +253,52 @@ export default function PolicyDetails() {
                 className="policyDetailsTabs"
                 activeKey={policyDetailTabIndex}
                 onTabClick={(key) => dispatch(setPolicyDetailTabKey(key))}
-            >
-                <Tabs.TabPane tab="Covered Assets" key="1">
-                    <RiskTable policy={policy} />
-                </Tabs.TabPane>
-                <Tabs.TabPane tab="Members" key="2" animated>
-                    <MembersTable policy={policy} />
-                </Tabs.TabPane>
-                <Tabs.TabPane tab="Premiums" key="3">
-                    <PolicyPremiums />
-                </Tabs.TabPane>
-                <Tabs.TabPane tab="Money Pool" key="4">
-                    <EscrowBalanceCard policy={policy} />
-                </Tabs.TabPane>
-                <Tabs.TabPane tab="Claims" key="5">
-                    <Row>
-                        <PolicyDetailCol span={16}>
-                            <PolicyClaimsList />
-                        </PolicyDetailCol>
-                        <PolicyDetailCol
-                            span={8}
-                            style={{
-                                paddingRight: 10,
-                                paddingLeft: 10,
-                                display: "flex",
-                                alignItems: "stretch",
-                                width: "100%",
-                            }}
-                        >
-                            <PolicyClaimsBriefCard policy={policy} />
-                        </PolicyDetailCol>
-                    </Row>
-                </Tabs.TabPane>
-            </Tabs>
+                items={[
+                    {
+                        key: "1",
+                        label: "Covered Assets",
+                        children: <RiskTable policy={policy} />,
+                    },
+                    {
+                        key: "2",
+                        label: "Members",
+                        children: <MembersTable policy={policy} />,
+                    },
+                    {
+                        key: "3",
+                        label: "Premiums",
+                        children: <PolicyPremiums />,
+                    },
+                    {
+                        key: "4",
+                        label: "Money Pool",
+                        children: <EscrowBalanceCard policy={policy} />,
+                    },
+                    {
+                        key: "5",
+                        label: "Claims",
+                        children: (
+                            <Row>
+                                <PolicyDetailCol span={16}>
+                                    <PolicyClaimsList />
+                                </PolicyDetailCol>
+                                <PolicyDetailCol
+                                    span={8}
+                                    style={{
+                                        paddingRight: 10,
+                                        paddingLeft: 10,
+                                        display: "flex",
+                                        alignItems: "stretch",
+                                        width: "100%",
+                                    }}
+                                >
+                                    <PolicyClaimsBriefCard policy={policy} />
+                                </PolicyDetailCol>
+                            </Row>
+                        ),
+                    },
+                ]}
+            />
         </div>
     );
 }

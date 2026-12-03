@@ -111,8 +111,8 @@ export default function RiskTable({ policy }: { policy: Policy }) {
                                             setRiskViewDrawerOpen(false)
                                         }
                                         width={"45%"}
-                                        visible={riskViewDrawerOpen}
-                                        bodyStyle={{ paddingBottom: 80 }}
+                                        open={riskViewDrawerOpen}
+                                        styles={{ body: { paddingBottom: 80 } }}
                                     >
                                         <Alert
                                             message="Once you've joined a policy, you can't

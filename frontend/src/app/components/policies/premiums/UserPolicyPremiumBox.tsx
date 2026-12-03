@@ -31,11 +31,13 @@ export default function UserPolicyPremiumBox({
                 flex: 1,
                 padding: isMobile ? ".75rem" : 0,
             }}
-            bodyStyle={{
-                display: "flex",
-                flex: 1,
+            styles={{
+                body: {
+                    display: "flex",
+                    flex: 1,
+                },
             }}
-            bordered={true}
+            variant="outlined"
         >
             {focusedRiskPending ? (
                 <Skeleton />

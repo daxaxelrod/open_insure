@@ -35,8 +35,8 @@ const PolicyQuoteRequestBox = forwardRef(({ policy }: props, ref) => {
                 placement="right"
                 onClose={onClose}
                 width={"45%"}
-                visible={isDrawerVisible}
-                bodyStyle={{ paddingBottom: 80 }}
+                open={isDrawerVisible}
+                styles={{ body: { paddingBottom: 80 } }}
             >
                 <PolicyQuoteForm
                     policy={policy}

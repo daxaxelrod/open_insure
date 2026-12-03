@@ -171,9 +171,7 @@ export default function EducationalLeader() {
                                             placement={
                                                 isSmOrBelow ? "top" : "rightTop"
                                             }
-                                            overlayStyle={{
-                                                minWidth: 400,
-                                            }}
+                                            styles={{ root: { minWidth: 400 } }}
                                             title={() => (
                                                 <div
                                                     style={{

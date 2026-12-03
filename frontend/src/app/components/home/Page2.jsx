@@ -7,7 +7,6 @@ import faqs from "../../constants/faqs";
 import { Link } from "react-router-dom";
 
 const { Title } = Typography;
-const { Panel } = Collapse;
 
 export default function Page2() {
     const screens = Grid.useBreakpoint();
@@ -38,19 +37,15 @@ export default function Page2() {
                     sm={{ span: 22, offset: 0 }}
                     xs={{ span: 22, offset: 0 }}
                 >
-                    <Collapse>
-                        {faqs.slice(0, 3).map((faq) => (
-                            <Panel
-                                header={
-                                    <Title
-                                        level={4}
-                                        style={{ marginBottom: 0 }}
-                                    >
-                                        {faq.question}
-                                    </Title>
-                                }
-                                key={faq.key}
-                            >
+                    <Collapse
+                        items={faqs.slice(0, 3).map((faq) => ({
+                            key: faq.key,
+                            label: (
+                                <Title level={4} style={{ marginBottom: 0 }}>
+                                    {faq.question}
+                                </Title>
+                            ),
+                            children: (
                                 <p
                                     style={{
                                         fontSize: "1.1rem",
@@ -60,9 +55,9 @@ export default function Page2() {
                                 >
                                     {faq.answer}
                                 </p>
-                            </Panel>
-                        ))}
-                    </Collapse>
+                            ),
+                        }))}
+                    />
                     <Row justify={"end"} style={{ padding: "2rem 0 0" }}>
                         <Link to="/faqs">
                             <Button type="text">

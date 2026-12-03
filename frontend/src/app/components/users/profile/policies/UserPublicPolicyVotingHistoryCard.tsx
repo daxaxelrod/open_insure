@@ -119,7 +119,7 @@ export default function UserPublicPolicyVotingHistoryCard() {
     ];
 
     return (
-        <Card bordered={true} style={{ marginTop: 10, marginBottom: 10 }}>
+        <Card variant="outlined" style={{ marginTop: 10, marginBottom: 10 }}>
             <Title level={4}>Voting History</Title>
             <Table
                 columns={tableColumns}

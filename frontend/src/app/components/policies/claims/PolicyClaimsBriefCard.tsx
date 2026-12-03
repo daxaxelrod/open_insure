@@ -14,11 +14,13 @@ export default function PolicyClaimsBriefCard({ policy }: { policy: Policy }) {
                 display: "flex",
                 flex: 1,
             }}
-            bordered={false}
-            bodyStyle={{
-                display: "flex",
-                flexDirection: "column",
-                flex: 1,
+            variant="borderless"
+            styles={{
+                body: {
+                    display: "flex",
+                    flexDirection: "column",
+                    flex: 1,
+                },
             }}
         >
             <Row>

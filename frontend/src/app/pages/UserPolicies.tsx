@@ -86,20 +86,31 @@ export default function UserPolicies() {
             </Row>
             <Row style={{ marginBottom: ".5rem" }}>
                 <Col span={24}>
-                    <Tabs>
-                        <Tabs.TabPane tab="Policies" key="1">
-                            <UserPoliciesList policies={userPolicies} />
-                        </Tabs.TabPane>
-                        <Tabs.TabPane tab="My Premiums" key="2">
-                            <UserPolicyCalendar policies={userPolicies} />
-                        </Tabs.TabPane>
-                        <Tabs.TabPane
-                            tab={<ClaimsTab count={numOutstandingClaims} />}
-                            key="3"
-                        >
-                            <UserPoliciesOpenClaimsTable />
-                        </Tabs.TabPane>
-                    </Tabs>
+                    <Tabs
+                        items={[
+                            {
+                                key: "1",
+                                label: "Policies",
+                                children: (
+                                    <UserPoliciesList policies={userPolicies} />
+                                ),
+                            },
+                            {
+                                key: "2",
+                                label: "My Premiums",
+                                children: (
+                                    <UserPolicyCalendar policies={userPolicies} />
+                                ),
+                            },
+                            {
+                                key: "3",
+                                label: (
+                                    <ClaimsTab count={numOutstandingClaims} />
+                                ),
+                                children: <UserPoliciesOpenClaimsTable />,
+                            },
+                        ]}
+                    />
                 </Col>
             </Row>
         </div>
