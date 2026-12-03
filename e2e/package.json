@@ -1,0 +1,13 @@
+{
+    "name": "open-insure-e2e",
+    "private": true,
+    "description": "Playwright smoke tests. Isolated from frontend/ deps on purpose.",
+    "scripts": {
+        "test": "playwright test",
+        "report": "playwright show-report"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.65.2",
+        "@types/node": "^22.20.7"
+    }
+}

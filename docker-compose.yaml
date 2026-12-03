@@ -1,5 +1,13 @@
-# Local/prod-like stack. Backend uses SQLite inside the container (settings.py
-# hardcodes it), so data is lost when the container is recreated.
+# Local/prod-like stack.
+#
+#   docker compose up --build                      # backend (SQLite in the container) + frontend
+#   docker compose --profile postgres up -d postgres   # just Postgres, on localhost:5433
+#   make docker-up-pg                              # whole stack with the backend on Postgres
+#
+# The backend's database comes from COMPOSE_DATABASE_URL (default: SQLite
+# inside the container, lost when the container is recreated). The postgres
+# service only starts when the `postgres` profile is enabled, so plain
+# `docker compose up` behaves exactly as before.
 services:
   backend:
     container_name: back
@@ -8,8 +16,16 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env
+    environment:
+      # Overrides any DATABASE_URL from .env (a localhost URL there would not
+      # resolve inside the container).
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-sqlite:////var/app/db.sqlite3}
     ports:
       - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
     restart: unless-stopped
 
   frontend:
@@ -26,3 +42,25 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: open_insure
+    ports:
+      # 5433 on the host so it doesn't collide with a locally installed Postgres.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d open_insure"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  pgdata:

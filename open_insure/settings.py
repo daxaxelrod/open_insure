@@ -124,19 +124,13 @@ WSGI_APPLICATION = "open_insure.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# DATABASE_URL selects the database (django-environ syntax), e.g.
+#   postgres://postgres:postgres@localhost:5432/open_insure
+# Unset -> SQLite at BASE_DIR/db.sqlite3 (the long-standing default).
 DATABASES = {
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.postgresql',
-    #     'NAME': env('PG_DBNAME'),
-    #     'USER': env('PG_USER'),
-    #     'PASSWORD': env('PG_PASSWORD'),
-    #     'HOST': env('PG_HOST'),
-    #     'PORT': env('PG_PORT'),
-    # },
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": env.db(
+        "DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+    )
 }
 
 

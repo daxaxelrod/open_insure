@@ -267,9 +267,9 @@ class PolicyTestCase(TestCase):
         # make sure the election is created
         # make sure the policy end date gets pushed back
         self.assertEqual(response.status_code, HTTP_201_CREATED)
-        self.assertEqual(
-            response_json["election"], 1
-        )  # should be first election created
+        # should be the only election (ids aren't reset between tests on Postgres)
+        self.assertEqual(Election.objects.count(), 1)
+        self.assertEqual(response_json["election"], Election.objects.get().id)
         self.assertEqual(votes.count(), policy.pod.members.count())
         self.assertEqual(policy.coverage_duration, 13)
 

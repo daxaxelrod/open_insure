@@ -5,11 +5,18 @@
 // runs effects based on login state synchronously, so we read the same
 // localStorage entry axios-jwt writes (via its default browser localStorage
 // adapter) directly. Key format mirrors axios-jwt's STORAGE_KEY:
-// `auth-tokens-${process.env.NODE_ENV}` (Vite's MODE matches NODE_ENV for the
-// default development/production modes).
+// `auth-tokens-${process.env.NODE_ENV}`. Vite's MODE only equals NODE_ENV for
+// the default modes (`vite build --mode staging` still bundles deps with
+// NODE_ENV=production), so derive the NODE_ENV value instead of using MODE.
 import type { IAuthTokens } from "axios-jwt";
 
-const STORAGE_KEY = `auth-tokens-${import.meta.env.MODE}`;
+type ViteEnvFlags = { PROD: boolean; MODE: string };
+
+/** The process.env.NODE_ENV value Vite/Vitest give axios-jwt for this env. */
+export const nodeEnvFor = ({ PROD, MODE }: ViteEnvFlags): string =>
+    PROD ? "production" : MODE === "test" ? "test" : "development";
+
+export const STORAGE_KEY = `auth-tokens-${nodeEnvFor(import.meta.env)}`;
 
 const readTokens = (): Partial<IAuthTokens> | undefined => {
     try {

@@ -23,6 +23,7 @@ import claimsReducer from "./reducers/claimsReducer";
 import usersReducer from "./reducers/usersReducer";
 import uiReducer from "./reducers/uiReducer";
 import actuaryReducer from "./reducers/actuaryReducer";
+import { LOGOUT } from "./actions/types";
 
 const persistConfig = {
     key: "root",
@@ -56,7 +57,17 @@ const reducers = combineReducers({
     actuary: actuaryReducer,
 });
 
-const persistedReducer = persistReducer(persistConfig, reducers);
+// On logout, reset every slice (not just auth) so the previous user's
+// policies/claims/premiums aren't left in persisted localStorage or shown to
+// the next user. persistReducer re-attaches its own `_persist` marker; auth
+// handles LOGOUT itself (it has its own nested persist config).
+const rootReducer: typeof reducers = (state, action) =>
+    reducers(
+        action.type === LOGOUT && state ? ({ auth: state.auth } as any) : state,
+        action
+    );
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 export const store = configureStore({
     reducer: persistedReducer,

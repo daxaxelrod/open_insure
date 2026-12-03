@@ -21,3 +21,4 @@ mobile-app
 Dockerfile
 docker-compose.yaml
 .dockerignore
+e2e
