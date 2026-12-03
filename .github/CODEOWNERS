@@ -1,0 +1,3 @@
+# Every change needs a review from one of the maintainers
+# (enforced by the "master" ruleset: require_code_owner_review).
+* @daxaxelrod @jgiunta1

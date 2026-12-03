@@ -100,18 +100,14 @@ Requires Docker with Compose v2. Create `.env` and `frontend/.env` from their `.
 
 To build a single image: `docker build -t insure .` (backend) or `docker build -t insure-frontend ./frontend`.
 
-## Code Review Process
+## Contributing and releases
 
-1. Create and push a new branch
-2. Create new Pull Request in Github
+1. Branch off `master` and open a pull request. Use a [Conventional Commits](https://www.conventionalcommits.org/) PR title (`feat: ...`, `fix(pods): ...`); PRs are squash-merged and the title becomes the changelog entry.
+2. CI, the PR title check and a code owner review are required before merging.
+3. Merged changes collect in a release PR opened by release-please. Merging it tags `vX.Y.Z`, publishes images to GHCR and starts an approval-gated production deploy to CapRover.
+
+See [docs/RELEASING.md](docs/RELEASING.md) for the full flow, hotfixes, rollbacks, and one-time setup.
 
 ## Deployment
 
-Backend
-`python manage.py migrate`
-
-`gunicorn open_insure.wsgi:application --access-logfile=- --bind 0.0.0.0:8000 --capture-output --enable-stdio-inheritance`
-
-Frontend
-`npm run build` (I often build on a seperate machine that has more RAM than the typical prod server and copy the build folder over)
-`serve -s build`
+Production runs the GHCR images (`ghcr.io/daxaxelrod/open_insure-backend` and `-frontend`) on CapRover, deployed by the `Deploy` workflow. The backend container runs migrations and `collectstatic` at boot (`boot.sh`). To deploy or roll back by hand, run **Actions > Deploy** with an image tag; see [docs/RELEASING.md](docs/RELEASING.md).
