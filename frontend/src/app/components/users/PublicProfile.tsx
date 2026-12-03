@@ -12,7 +12,7 @@ import PublicProfileProvider from "../contexts/PublicProfileContext";
 import UserPublicPolicyClaimHistoryCard from "./profile/policies/UserPublicPolicyClaimHistoryCard";
 import UserPublicPolicyVotingHistoryCard from "./profile/policies/UserPublicPolicyVotingHistoryCard";
 
-export default function PublicProfile({}) {
+export default function PublicProfile() {
     const { id } = useParams();
     const userId = parseInt(id || "");
     const currentUser = useAppSelector((state) => state.auth.currentUser);

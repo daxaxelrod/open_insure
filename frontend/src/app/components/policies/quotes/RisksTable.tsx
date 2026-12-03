@@ -55,7 +55,7 @@ export default function RiskTable({ policy }: { policy: Policy }) {
     const currentUser = useAppSelector((state) => state.auth.currentUser);
     const focusedRisk = useAppSelector((state) => state.risk.focusedRisk);
     const [riskViewDrawerOpen, setRiskViewDrawerOpen] = useState(false);
-    const [photoPreviewVisible, setPhotoPreviewVisible] = useState(false);
+    const [, setPhotoPreviewVisible] = useState(false);
 
     useEffect(() => {
         if (policy?.id && policy.id in policyRisks === false) {

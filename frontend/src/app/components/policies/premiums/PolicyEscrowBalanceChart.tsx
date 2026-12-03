@@ -3,10 +3,7 @@ import { Policy } from "../../../../redux/reducers/types/commonTypes";
 import ReactComponent from "../../../../assets/images/policy-detail/undraw_visual_data_re_mxxo.svg?react";
 import { Col, Row } from "antd";
 
-export default function PolicyEscrowBalanceChart({
-    policy,
-    isMember,
-}: {
+export default function PolicyEscrowBalanceChart(_props: {
     policy: Policy;
     isMember?: boolean;
 }) {

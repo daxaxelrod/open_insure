@@ -132,12 +132,12 @@ export default function Hammer() {
         }
     };
 
-    const registerTouchStart = (e) => {
+    const registerTouchStart = () => {
         const { x, y } = pointer;
         touchStartLocation.current = { x, y };
     };
 
-    const smashHammerIfFingerNotMoved = (e) => {
+    const smashHammerIfFingerNotMoved = () => {
         if (touchStartLocation.current === null) return;
         const { x, y } = pointer;
         const { x: startX, y: startY } = touchStartLocation.current;

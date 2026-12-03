@@ -1,26 +1,10 @@
 import React from "react";
 import { Card, Col, Row, Statistic, Tooltip } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
-import { Claim, Policy } from "../../../../redux/reducers/types/commonTypes";
+import { Policy } from "../../../../redux/reducers/types/commonTypes";
 import colors from "../../../constants/colors";
 
 export default function PolicyClaimsBriefCard({ policy }: { policy: Policy }) {
-    const numPendingClaims = policy?.claims?.filter(
-        (claim) =>
-            claim.approvals.length < policy.claim_approval_threshold_percentage
-    ).length;
-
-    const claimsByUser = policy?.claims?.reduce(
-        (acc: Record<number, number>, claim: Claim) => {
-            if (acc[claim.claimant]) {
-                acc[claim.claimant] += 1;
-            } else {
-                acc[claim.claimant] = 1;
-            }
-            return acc;
-        },
-        {}
-    ); // might be useful later
     const averageClaimsPerUser =
         (100 * policy?.claims?.length) / (policy?.pod?.members?.length || 1);
 

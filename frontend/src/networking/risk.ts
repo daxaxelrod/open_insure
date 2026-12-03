@@ -1,6 +1,6 @@
 import { axiosInstance } from "./api";
 
-export interface RiskCreationPayload {} // used to have some stuff
+export type RiskCreationPayload = Record<string, unknown>; // used to have some stuff
 
 export function getRisksForPolicy(policyId: number) {
     return axiosInstance.get(`/api/v1/policies/${policyId}/risk/`);

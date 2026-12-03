@@ -39,7 +39,7 @@ export default function Page2() {
                     xs={{ span: 22, offset: 0 }}
                 >
                     <Collapse>
-                        {faqs.slice(0, 3).map((faq, index) => (
+                        {faqs.slice(0, 3).map((faq) => (
                             <Panel
                                 header={
                                     <Title

@@ -17,11 +17,7 @@ export default function LossByCountByAgeInteractiveChart({
     const yMax = Math.max(...data.map((item) => item.total_value_lost));
     const zMax = Math.max(...data.map((item) => item.loss_count));
     const zToXRatio = zMax / xMax;
-    const YToXRatio = zMax / yMax;
-    const scaledYMax = yMax / YToXRatio;
     const scaledZMax = zMax / zToXRatio;
-    const nearClip = 0;
-    const farClip = Math.max(xMax, scaledYMax, scaledZMax) * 10;
 
     return (
         <Canvas style={{ width: "100%", height: 600 }}>

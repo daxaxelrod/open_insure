@@ -25,7 +25,7 @@ export default function RatingDetails({
                 description:
                     response.data.message || "Successfully requested audit.",
             });
-        } catch (error) {
+        } catch {
             api.error({
                 message: "Error",
                 description: "Your request could not be sent.",

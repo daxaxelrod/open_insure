@@ -9,7 +9,7 @@ import {
     Space,
     Typography,
 } from "antd";
-import { Policy, Renewal } from "../../../../redux/reducers/types/commonTypes";
+import { Policy } from "../../../../redux/reducers/types/commonTypes";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import {
     clearRenewalError,
@@ -18,7 +18,7 @@ import {
 import RenewalsListTable from "./renewals/RenewalsListTable";
 import BoxWithTitleLine from "../../common/BoxWithTitleLine";
 
-const { Title, Paragraph } = Typography;
+const { Paragraph } = Typography;
 
 export default function PolicyExtensionSettings({
     policy,
@@ -29,8 +29,6 @@ export default function PolicyExtensionSettings({
         number | null | undefined
     >();
     const dispatch = useAppDispatch();
-    const renewals: Renewal[] =
-        useAppSelector((state) => state.policies.renewals?.[policy.id]) || [];
     const extensionError = useAppSelector(
         (state) => state.policies.extensionError
     );

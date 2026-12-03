@@ -22,7 +22,6 @@ const ImageHeading = styled(Paragraph)({
 export default function WhyDoSelfInsurance() {
     const screens = useBreakpoint();
     const isMobile = !screens.lg;
-    const isSmOrBelow = !screens.md && (screens.sm || screens.xs);
 
     return (
         <div

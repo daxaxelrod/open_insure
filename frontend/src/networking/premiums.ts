@@ -1,7 +1,7 @@
 import { Premium } from "../redux/reducers/types/commonTypes";
 import { axiosInstance } from "./api";
 
-export interface PremiumPatchPayload extends Partial<Premium> {}
+export type PremiumPatchPayload = Partial<Premium>;
 
 export const patchPremium = (
     policyId: number,

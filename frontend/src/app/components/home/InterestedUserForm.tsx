@@ -1,13 +1,11 @@
 import React, { useState } from "react";
-import { Button, Form, Grid, Input, notification } from "antd";
+import { Button, Form, Input, notification } from "antd";
 import { joinMailingList } from "../../../networking/users";
 
 export default function InterestedUserForm() {
     const [form] = Form.useForm();
     const [api, contextHolder] = notification.useNotification();
     const [pending, setPending] = useState(false);
-    const screens = Grid.useBreakpoint();
-    const isMobile = !screens.md && (screens.sm || screens.xs);
 
     const submitForm = async () => {
         try {
@@ -23,14 +21,14 @@ export default function InterestedUserForm() {
                         description: `${values.email} has been added to the waitlist`,
                     });
                 }
-            } catch (error) {
+            } catch {
                 api.error({
                     message: "Error",
                     description: "Waitlist is full, check back in a few days",
                 });
                 setPending(false);
             }
-        } catch (error) {
+        } catch {
             api.error({
                 message: "Error",
                 description: "Email is invalid",

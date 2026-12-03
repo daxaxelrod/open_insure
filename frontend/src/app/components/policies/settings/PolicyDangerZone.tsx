@@ -4,7 +4,7 @@ import { Policy } from "../../../../redux/reducers/types/commonTypes";
 
 const { Title, Paragraph } = Typography;
 
-export default function PolicyDangerZone({ policy }: { policy: Policy }) {
+export default function PolicyDangerZone(_props: { policy: Policy }) {
     const closeoutPolicy = () => {
         console.log("Closing out policy");
     };

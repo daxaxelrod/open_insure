@@ -1,5 +1,4 @@
 import React, { useContext, useEffect } from "react";
-import { Typography } from "antd";
 
 import PolicyUnderwritingSettings from "../../components/policies/settings/PolicyUnderwritingSettings";
 import PolicyExtensionSettings from "../../components/policies/settings/PolicyExtensionSettings";
@@ -13,8 +12,6 @@ import { useParams } from "react-router-dom";
 import { getPolicyRiskSettings } from "../../../redux/actions/policies";
 import { DashboardContext } from "../../components/contexts/DashboardContext";
 import MobileResponsiveWarningModal from "../../components/policies/utils/MobileResponsiveWarningModal";
-
-const { Title } = Typography;
 
 export default function PolicySettings() {
     const { id } = useParams();

@@ -26,17 +26,14 @@ export default function DemoQuoteForm() {
     const [api, contextHolder] = notification.useNotification();
     const isMobile = window.innerWidth < 768;
 
-    const onFormChange = (changedValues: any, allValues: any) => {};
+    const onFormChange = () => {};
 
     const handleIphoneAutoComplete = (value: string) => {
-        let res: { value: string }[] = [];
-        if (!value) {
-            res = [];
-        } else {
-            res = appleProducts.filter((product) =>
-                product.value.toLowerCase().includes(value.toLowerCase())
-            );
-        }
+        const res: { value: string }[] = value
+            ? appleProducts.filter((product) =>
+                  product.value.toLowerCase().includes(value.toLowerCase())
+              )
+            : [];
         setAppleOptions(res);
     };
 
@@ -56,7 +53,7 @@ export default function DemoQuoteForm() {
                 });
             }
             setPending(false);
-        } catch (error) {
+        } catch {
             setPending(false);
             api.error({
                 message: "Error",

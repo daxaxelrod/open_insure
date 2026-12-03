@@ -4,14 +4,10 @@ import { Row, Col, Card, Typography } from "antd";
 import { page1 } from "./data";
 
 import "./static/indexSectionOne.css";
-import useWindowSize from "../hooks/useWindowSize";
 
 const { Title, Paragraph } = Typography;
 
 export default function Page1() {
-    const size = useWindowSize();
-    const isMobile = size.width < 768;
-
     const children = page1.map((card, i) => (
         <Col
             key={i.toString()}

@@ -1,7 +1,5 @@
 import React from "react";
-import { Typography, Form, Radio } from "antd";
-
-const { Title } = Typography;
+import { Form, Radio } from "antd";
 
 function getHumanReadableRiskName(type: string) {
     return type.charAt(0).toUpperCase() + type.slice(1).replace("_", " ");

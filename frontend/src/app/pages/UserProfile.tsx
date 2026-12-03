@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Col, Row, Button, Typography, Tooltip } from "antd";
 import "../styles/dashboard/profile.css";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +15,6 @@ const { Title, Paragraph } = Typography;
 export default function UserProfile() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const [visible, setVisible] = useState(false);
 
     const user: User = useAppSelector((state) => state.auth.currentUser);
 

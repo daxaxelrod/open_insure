@@ -69,7 +69,7 @@ export default function UserPoliciesOpenClaimsTable() {
         },
         {
             title: "Amount",
-            render(value, record, index) {
+            render(_value, record) {
                 return <span>${record.amount / 100}</span>;
             },
             dataIndex: "amount",

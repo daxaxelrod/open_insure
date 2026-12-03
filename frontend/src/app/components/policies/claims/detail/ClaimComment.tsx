@@ -19,7 +19,7 @@ export default function ClaimComment({
 }: {
     comment: ClaimCommentType;
 }) {
-    const { policy, claim } = useContext(ClaimDetailContext);
+    const { policy } = useContext(ClaimDetailContext);
     const commentor = comment?.commenter;
 
     const commentorProfile = policy?.pod.members.find(

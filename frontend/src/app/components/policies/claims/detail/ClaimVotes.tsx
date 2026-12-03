@@ -83,10 +83,6 @@ export default function ClaimVotes() {
         dispatch(markClaimPaid(policy.id, claim.id));
     };
 
-    const openVotesModal = () => {
-        setVotesModalVisible(true);
-    };
-
     return (
         <Row style={{ margin: "20px 0" }}>
             <VotesListDisplayModal

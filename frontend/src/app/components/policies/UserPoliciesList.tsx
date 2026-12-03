@@ -88,7 +88,7 @@ export default function UserPoliciesList({ policies }: { policies: Policy[] }) {
             rowKey="id"
             onRow={(record) => {
                 return {
-                    onClick: (event) => navigate(`/policy/${record.id}`),
+                    onClick: () => navigate(`/policy/${record.id}`),
                 };
             }}
         />

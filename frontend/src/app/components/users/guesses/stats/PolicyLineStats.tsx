@@ -28,7 +28,6 @@ export default function PolicyLineStats({
     // const { guess } = useAppSelector((state) => state.actuary.guess);
 
     const grid = Grid.useBreakpoint();
-    const navigate = useNavigate();
 
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 

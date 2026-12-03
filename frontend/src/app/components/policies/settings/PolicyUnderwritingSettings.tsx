@@ -35,7 +35,7 @@ import { get_icon_for_insured_asset_type } from "../quotes/RisksTable";
 import SlidablePolicyRiskSetting from "./underwriting/SlidablePolicyRiskSetting";
 import BoxWithTitleLine from "../../common/BoxWithTitleLine";
 
-const { Title, Paragraph } = Typography;
+const { Paragraph } = Typography;
 
 export default function PolicyUnderwritingSettings({
     policy,
@@ -374,7 +374,7 @@ export default function PolicyUnderwritingSettings({
                                         onChange={setPresetOption}
                                         value={chosenPreset || "Custom"}
                                     >
-                                        {presets.map((item, idx) => (
+                                        {presets.map((item) => (
                                             <Select.Option
                                                 value={item.toLowerCase()}
                                             >

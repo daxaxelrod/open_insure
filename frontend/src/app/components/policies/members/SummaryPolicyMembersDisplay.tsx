@@ -5,7 +5,6 @@ import { Avatar } from "antd";
 
 export default function SummaryPolicyMembersDisplay({
     policy,
-    includeCount = false,
 }: {
     policy: Policy;
     includeCount?: boolean;

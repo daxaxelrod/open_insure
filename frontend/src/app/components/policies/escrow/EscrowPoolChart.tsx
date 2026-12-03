@@ -27,9 +27,8 @@ ChartJS.register(
 );
 
 const projectedBalanceColor = "#69c0ff";
-const actualBalanceColor = "#73d13d";
 
-export default function EscrowPoolChart({}) {
+export default function EscrowPoolChart() {
     const { id } = useParams();
     const policyId = parseInt(id || "");
     const dispatch = useAppDispatch();
@@ -77,7 +76,7 @@ export default function EscrowPoolChart({}) {
         //     let premiumDueDateInQuestion = dayjs(date, "MMM DD, YYYY")
         //     return premiumDueDateInQuestion.isSameOrBefore(now);
         // })
-        .map((date: string, index: number, array) => {
+        .map((date: string) => {
             const paidClaimsInMonth = paidPolicyClaims.filter((c) => {
                 return (
                     c.paid_on && dayjs(c.paid_on).isSame(dayjs(date), "month")
@@ -96,7 +95,7 @@ export default function EscrowPoolChart({}) {
                     return premium.paid;
                 })
                 .reduce((acc: number, premium: Premium) => {
-                    return (acc += premium.amount / 100);
+                    return acc + premium.amount / 100;
                 }, 0);
             return netPremiumsPaidInMonth - netPaidClaimsInMonth;
         });
@@ -106,7 +105,7 @@ export default function EscrowPoolChart({}) {
             const intermediateSum = paidPremiumsPerMonth
                 .slice(0, index)
                 .reduce((existingAcc: number, val: number) => {
-                    return (existingAcc += val);
+                    return existingAcc + val;
                 }, 0);
 
             acc.push(intermediateSum + totalPaidInForMonth);

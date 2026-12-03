@@ -5,7 +5,7 @@ import { Policy, Risk } from "../../../../redux/reducers/types/commonTypes";
 import { getHumanReadablePaymentFrequencyForPolicy } from "../utils/riskUtils";
 import Confetti, { ConfettiConfig } from "react-dom-confetti";
 import { joinPolicy } from "../../../../redux/actions/policies";
-const { Title, Paragraph } = Typography;
+const { Paragraph } = Typography;
 
 export default function ProspectiveMemberPrompt({
     policy,

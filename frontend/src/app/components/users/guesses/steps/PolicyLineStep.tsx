@@ -21,7 +21,7 @@ const Container = styled("div")`
     flex-direction: column;
 `;
 
-const PolicyLineStep: FC<Props> = memo(({ number, setAtSecondStep }) => {
+const PolicyLineStep: FC<Props> = memo(({ setAtSecondStep }) => {
     const form = Form.useFormInstance();
     const { nextStep, isLastStep, handleStep } = useWizard();
 
@@ -34,23 +34,15 @@ const PolicyLineStep: FC<Props> = memo(({ number, setAtSecondStep }) => {
     const isTouchDevice = useIsTouchDevice();
 
     const handlePolicyLineAutoComplete = (value: string) => {
-        let res: PolicyLine[] = [];
-        if (!value) {
-            res = [];
-        } else {
-            res = allPolicyLines.filter(
-                (policyLine: PolicyLine) =>
-                    policyLine.name
-                        .toLowerCase()
-                        .includes(value.toLowerCase()) ||
-                    policyLine.description
-                        ?.toLowerCase()
-                        .includes(value.toLowerCase()) ||
-                    policyLine.search_tags
-                        ?.toLowerCase()
-                        .includes(value.toLowerCase())
-            );
-        }
+        const needle = value.toLowerCase();
+        const res: PolicyLine[] = value
+            ? allPolicyLines.filter(
+                  (policyLine: PolicyLine) =>
+                      policyLine.name.toLowerCase().includes(needle) ||
+                      policyLine.description?.toLowerCase().includes(needle) ||
+                      policyLine.search_tags?.toLowerCase().includes(needle)
+              )
+            : [];
         setAutoCompletePolicyLines(res);
     };
 

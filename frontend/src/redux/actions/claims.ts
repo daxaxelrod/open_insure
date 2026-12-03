@@ -96,7 +96,7 @@ export const getClaimComments =
             } else {
                 dispatch({ type: GET_CLAIM_COMMENTS_PENDING_OFF });
             }
-        } catch (error) {
+        } catch {
             dispatch({
                 type: GET_CLAIM_COMMENTS_FAILURE,
             });
@@ -122,7 +122,7 @@ export const createClaimComment = (
                 payload: response.data,
                 claimId,
             });
-        } catch (error) {
+        } catch {
             dispatch({
                 type: CREATE_CLAIM_COMMENT_FAILURE,
             });
@@ -145,7 +145,7 @@ export const deleteClaimComment = (
                 payload: { commentId },
                 claimId,
             });
-        } catch (error) {
+        } catch {
             dispatch({
                 type: DELETE_CLAIM_COMMENT_FAILURE,
             });
@@ -195,7 +195,7 @@ export const markClaimPaid = (
     policyId: number,
     claimId: number
 ): ThunkAction<void, RootState, unknown, AnyAction> => {
-    return async (dispatch: any) => {
+    return async () => {
         try {
             await API.markClaimPaid(policyId, claimId);
         } catch (error) {

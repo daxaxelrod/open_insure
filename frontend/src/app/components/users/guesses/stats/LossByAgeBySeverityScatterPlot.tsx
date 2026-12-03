@@ -88,7 +88,7 @@ export default function LossByAgeBySeverityScatterPlot({
                             1
                         }`;
                     },
-                    label: (context: any) => {
+                    label: () => {
                         return "";
                     },
                 },

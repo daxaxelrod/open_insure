@@ -14,7 +14,7 @@ import { useAppSelector } from "../../../../../redux/hooks";
 import { useParams } from "react-router-dom";
 import dayjs from "../../../../utils/dayjs";
 
-const { Title, Paragraph } = Typography;
+const { Paragraph } = Typography;
 
 export default function PremiumFormulaDisplay({
     riskSettings,

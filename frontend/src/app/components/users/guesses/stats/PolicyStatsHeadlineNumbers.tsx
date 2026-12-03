@@ -2,13 +2,13 @@ import React from "react";
 import { ActuaryDetails } from "../../../../../redux/reducers/types/actuaryTypes";
 import CountUp from "react-countup";
 import { Col, Row, Statistic, Tooltip, Typography, Grid } from "antd";
-import { FormatConfig, valueType } from "antd/es/statistic/utils";
+import { valueType } from "antd/es/statistic/utils";
 import colors from "../../../../constants/colors";
 import { QuestionCircleOutlined } from "@ant-design/icons";
 
 const { Paragraph } = Typography;
 
-const formatter = (value: valueType, config?: FormatConfig) => (
+const formatter = (value: valueType) => (
     <CountUp
         end={value as number}
         separator=","

@@ -1,10 +1,8 @@
 import React from "react";
-import { Tabs, Typography } from "antd";
+import { Tabs } from "antd";
 import { Policy } from "../../../../redux/reducers/types/commonTypes";
 import InvitesList from "../members/InvitesList";
 import BoxWithTitleLine from "../../common/BoxWithTitleLine";
-
-const { Title } = Typography;
 
 export default function PolicyMembershipSettings({
     policy,

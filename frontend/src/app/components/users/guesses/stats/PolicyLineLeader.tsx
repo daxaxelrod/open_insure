@@ -4,7 +4,6 @@ import { PolicyLine } from "../../../../../redux/reducers/types/actuaryTypes";
 import ReactGA from "react-ga4";
 import { Link } from "react-router-dom";
 import { UploadOutlined } from "@ant-design/icons";
-import useIsTouchDevice from "../../../hooks/useIsTouchDevice";
 import logo512 from "../../../../../assets/images/logo-512.png";
 
 const { Title, Paragraph } = Typography;
@@ -21,7 +20,6 @@ export default function PolicyLineLeader({
     openRegisterModal: () => void;
 }) {
     const [api, contextHolder] = notification.useNotification();
-    const isTouchDevice = useIsTouchDevice();
 
     const renderRequiredCount = () => {
         if (count < requiredCount) {

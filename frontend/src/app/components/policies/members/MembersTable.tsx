@@ -103,7 +103,7 @@ export default function MembersTable({ policy }: { policy: Policy }) {
                     )}
                 </Row>
             ),
-            render: (text) => null,
+            render: () => null,
         },
     ];
     return (

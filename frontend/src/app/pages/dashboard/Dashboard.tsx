@@ -16,11 +16,7 @@ import { DashboardContext } from "../../components/contexts/DashboardContext";
 
 const { Header, Sider, Content } = Layout;
 
-function getPageNameFromLocation(path: string) {
-    // /policy/;
-}
-
-export default function Home(props: any) {
+export default function Home() {
     const navigate = useNavigate();
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.lg;

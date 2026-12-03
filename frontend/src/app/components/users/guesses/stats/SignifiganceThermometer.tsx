@@ -3,7 +3,7 @@ import { Progress, Grid } from "antd";
 import styled from "styled-components";
 import colors from "../../../../constants/colors";
 
-const Marker = styled.div<{ $complete?: boolean }>(({ $complete }) => ({
+const Marker = styled.div<{ $complete?: boolean }>(() => ({
     height: "40px",
     width: "40px",
     display: "flex",

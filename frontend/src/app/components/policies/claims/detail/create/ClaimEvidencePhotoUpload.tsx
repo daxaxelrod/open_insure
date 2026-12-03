@@ -81,7 +81,7 @@ export default function ClaimEvidencePhotoUpload({
                 },
             ]);
             onUploadSuccess(results.data.id);
-        } catch (err) {
+        } catch {
             const lastItem = fileList?.[fileList.length - 1];
             setFileList([
                 ...fileList.slice(0, -1),
