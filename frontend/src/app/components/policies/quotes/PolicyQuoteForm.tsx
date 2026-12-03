@@ -32,9 +32,11 @@ export default function PolicyQuoteForm({
     let availableInsuredAssetTypes: string[] = [];
 
     if (policy) {
-        const policyAssetTypes = policy?.available_underlying_insured_types;
-        policyAssetTypes.reverse(); // nothing more than me wanting cell_phone to be first
-        availableInsuredAssetTypes = policyAssetTypes;
+        // copy before reversing: reverse() mutates in place, and this array
+        // lives in the redux store, so the order used to flip on every render
+        availableInsuredAssetTypes = [
+            ...(policy.available_underlying_insured_types ?? []),
+        ].reverse(); // nothing more than me wanting cell_phone to be first
     }
 
     const formLayout: any = {

@@ -29,8 +29,8 @@ export default function PolicySettings() {
     );
 
     useEffect(() => {
-        if (riskSettings === undefined) {
-            dispatch(getPolicyRiskSettings(policy?.id));
+        if (policy?.id && riskSettings === undefined) {
+            dispatch(getPolicyRiskSettings(policy.id));
         }
     }, [policy?.id]);
 

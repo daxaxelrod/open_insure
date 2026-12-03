@@ -43,7 +43,8 @@ export default function EscrowPoolChart() {
         state.policies.publicPolicies.find((p: Policy) => p?.id === policyId)
     );
 
-    const paidPolicyClaims = policy.claims.filter((c) => c.paid_on !== null);
+    const paidPolicyClaims =
+        policy?.claims?.filter((c) => c.paid_on !== null) ?? [];
 
     // todo! Account for paid claims draw
 
@@ -53,10 +54,11 @@ export default function EscrowPoolChart() {
         }
     }, [premiums, getPolicyPremiumsPending, policyId]);
 
+    // copy before sorting: sort() mutates in place and `premiums` is store state
     const sortedPremiums =
-        premiums?.sort((a: Premium, b: Premium) => {
+        [...(premiums ?? [])].sort((a: Premium, b: Premium) => {
             return dayjs(a.due_date).unix() - dayjs(b.due_date).unix();
-        }) || [];
+        });
 
     const premiumsBinnedByDueDate: Record<string, Premium[]> =
         sortedPremiums.reduce((acc: any, premium: Premium) => {
@@ -79,7 +81,11 @@ export default function EscrowPoolChart() {
         .map((date: string) => {
             const paidClaimsInMonth = paidPolicyClaims.filter((c) => {
                 return (
-                    c.paid_on && dayjs(c.paid_on).isSame(dayjs(date), "month")
+                    c.paid_on &&
+                    dayjs(c.paid_on).isSame(
+                        dayjs(date, "MMM DD, YYYY"),
+                        "month"
+                    )
                 );
             });
             const netPaidClaimsInMonth = paidClaimsInMonth.reduce(

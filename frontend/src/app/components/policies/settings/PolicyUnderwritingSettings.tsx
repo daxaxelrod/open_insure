@@ -78,13 +78,14 @@ export default function PolicyUnderwritingSettings({
     });
 
     useEffect(() => {
-        if (riskSettings === undefined) {
-            dispatch(getPolicyRiskSettings(policy?.id));
+        if (policy?.id && riskSettings === undefined) {
+            dispatch(getPolicyRiskSettings(policy.id));
         }
     }, [policy?.id]);
 
     const handleOk = async () => {
-        const values = await form.validateFields();
+        const values = await form.validateFields().catch(() => null);
+        if (!values) return;
         dispatch(
             updatePolicyRiskSettings(
                 policy?.id,
@@ -143,7 +144,8 @@ export default function PolicyUnderwritingSettings({
     };
 
     async function fetchHypotheticalPremiums() {
-        const values = await form.validateFields();
+        const values = await form.validateFields().catch(() => null);
+        if (!values) return;
         setHypotheticalPremiumsPending(true);
         try {
             const response = await computeHypotheticalPremiums(policy.id, values);
@@ -377,6 +379,7 @@ export default function PolicyUnderwritingSettings({
                                     >
                                         {presets.map((item) => (
                                             <Select.Option
+                                                key={item}
                                                 value={item.toLowerCase()}
                                             >
                                                 {item}

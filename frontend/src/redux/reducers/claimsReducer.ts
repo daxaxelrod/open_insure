@@ -56,7 +56,7 @@ export default (
                 ...state,
                 claims: {
                     ...state.claims,
-                    [policyId]: [...(state.claims?.[policyId] || {}), payload],
+                    [policyId]: [...(state.claims?.[policyId] || []), payload],
                 },
                 claimCreationPending: false,
             };
@@ -124,7 +124,7 @@ export default (
                 createCommentPending: false,
                 comments: {
                     ...state.comments,
-                    [claimId]: [...(state.comments?.[claimId] || {}), payload],
+                    [claimId]: [...(state.comments?.[claimId] || []), payload],
                 },
             };
         case CREATE_CLAIM_COMMENT_FAILURE:
