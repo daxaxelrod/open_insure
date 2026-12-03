@@ -1,0 +1,152 @@
+# Reusable workflow: build and push the backend and frontend images to GHCR.
+# Called from release.yml (see docs/RELEASING.md for the full pipeline).
+#
+#   ghcr.io/<owner>/open_insure-backend
+#   ghcr.io/<owner>/open_insure-frontend
+#
+# Tags:
+#   every call                     sha-<7 char commit>
+#   release-version == ''          edge
+#   release-version == 1.2.3       v1.2.3, 1.2, latest
+name: Images
+
+on:
+    workflow_call:
+        inputs:
+            ref:
+                description: Commit SHA to build.
+                type: string
+                required: true
+            release-version:
+                description: Release version without the "v" (e.g. 1.2.3). Empty for an edge build.
+                type: string
+                default: ""
+        outputs:
+            sha-tag:
+                description: The immutable sha-<short> tag that was pushed.
+                value: ${{ jobs.build.outputs.sha-tag }}
+
+permissions:
+    contents: read
+    packages: write # push to GHCR
+    id-token: write # sign build provenance attestations
+    attestations: write # store build provenance attestations
+
+jobs:
+    build:
+        name: Build ${{ matrix.component }} image
+        runs-on: ubuntu-24.04
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - component: backend
+                      context: .
+                      dockerfile: Dockerfile
+                      build-args: ""
+                    - component: frontend
+                      context: frontend
+                      dockerfile: frontend/Dockerfile
+                      # REACT_APP_* are baked into the static bundle at build
+                      # time, so the frontend image is tied to these values.
+                      build-args: |
+                          REACT_APP_BACKEND_URL=${{ vars.REACT_APP_BACKEND_URL }}
+                          REACT_APP_G_TAG_ID=${{ vars.REACT_APP_G_TAG_ID }}
+                          REACT_APP_CDN_URL=${{ vars.REACT_APP_CDN_URL }}
+        outputs:
+            sha-tag: ${{ steps.vars.outputs.sha-tag }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+
+            - name: Compute image name and tags
+              id: vars
+              env:
+                  COMPONENT: ${{ matrix.component }}
+              run: |
+                  repo="${GITHUB_REPOSITORY,,}"   # GHCR names must be lowercase
+                  sha="$(git rev-parse HEAD)"
+                  {
+                    echo "image=ghcr.io/${repo}-${COMPONENT}"
+                    echo "sha-tag=sha-${sha:0:7}"
+                  } >> "$GITHUB_OUTPUT"
+
+            - name: Check frontend build variables
+              if: matrix.component == 'frontend'
+              env:
+                  REACT_APP_BACKEND_URL: ${{ vars.REACT_APP_BACKEND_URL }}
+              run: |
+                  if [ -z "$REACT_APP_BACKEND_URL" ]; then
+                    echo "::warning title=REACT_APP_BACKEND_URL not set::Set the repository variable REACT_APP_BACKEND_URL (Settings > Secrets and variables > Actions > Variables), otherwise the frontend bundle has no backend URL."
+                  fi
+
+            - uses: docker/setup-buildx-action@v4
+
+            - uses: docker/login-action@v4
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Image metadata
+              id: meta
+              uses: docker/metadata-action@v6
+              with:
+                  # Read revision/created labels from the checked-out commit,
+                  # not from the event that triggered the run.
+                  context: git
+                  images: ${{ steps.vars.outputs.image }}
+                  flavor: latest=false
+                  tags: |
+                      type=raw,value=${{ steps.vars.outputs.sha-tag }}
+                      type=raw,value=edge,enable=${{ inputs.release-version == '' }}
+                      type=semver,pattern={{version}},prefix=v,value=${{ inputs.release-version }},enable=${{ inputs.release-version != '' }}
+                      type=semver,pattern={{major}}.{{minor}},value=${{ inputs.release-version }},enable=${{ inputs.release-version != '' }}
+                      type=raw,value=latest,enable=${{ inputs.release-version != '' }}
+                  labels: |
+                      org.opencontainers.image.title=open_insure-${{ matrix.component }}
+
+            - name: Build and push
+              id: build
+              uses: docker/build-push-action@v7
+              with:
+                  context: ${{ matrix.context }}
+                  file: ${{ matrix.dockerfile }}
+                  platforms: linux/amd64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  annotations: ${{ steps.meta.outputs.annotations }}
+                  build-args: ${{ matrix.build-args }}
+                  cache-from: type=gha,scope=${{ matrix.component }}
+                  cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+                  # BuildKit provenance + SBOM, stored next to the image.
+                  provenance: mode=max
+                  sbom: true
+
+            # GitHub artifact attestation, verifiable with:
+            #   gh attestation verify oci://<image>:<tag> -R daxaxelrod/open_insure
+            - name: Attest build provenance
+              uses: actions/attest-build-provenance@v4
+              with:
+                  subject-name: ${{ steps.vars.outputs.image }}
+                  subject-digest: ${{ steps.build.outputs.digest }}
+                  push-to-registry: true
+
+            - name: Summary
+              env:
+                  IMAGE: ${{ steps.vars.outputs.image }}
+                  DIGEST: ${{ steps.build.outputs.digest }}
+                  TAGS: ${{ steps.meta.outputs.tags }}
+              run: |
+                  {
+                    echo "### ${IMAGE}"
+                    echo
+                    echo "Digest: \`${DIGEST}\`"
+                    echo
+                    echo '```'
+                    echo "${TAGS}"
+                    echo '```'
+                  } >> "$GITHUB_STEP_SUMMARY"

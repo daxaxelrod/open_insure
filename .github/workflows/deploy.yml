@@ -1,0 +1,166 @@
+# Deploy published GHCR images to CapRover.
+#
+# - Called by release.yml: production on every new release, staging on every
+#   master push (when STAGING_ENABLED is 'true').
+# - Run manually (Actions > Deploy > Run workflow, from master) to roll back or
+#   redeploy: pick the environment and an existing image tag, e.g. v1.4.2 or
+#   sha-1a2b3c4.
+#
+# Per-environment configuration (Settings > Environments > <env>):
+#   secrets  CAPROVER_SERVER               https://captain.<root domain>
+#            CAPROVER_APP_TOKEN_BACKEND    app token (CapRover app > Deployment)
+#            CAPROVER_APP_TOKEN_FRONTEND
+#   vars     CAPROVER_APP_BACKEND          CapRover app names
+#            CAPROVER_APP_FRONTEND
+#            BACKEND_URL                   public URLs used by the smoke check
+#            FRONTEND_URL
+name: Deploy
+
+on:
+    workflow_dispatch:
+        inputs:
+            environment:
+                description: Environment to deploy to
+                type: choice
+                options: [production, staging]
+                default: production
+            version:
+                description: Image tag to deploy (vX.Y.Z or sha-<7 chars>)
+                type: string
+                required: true
+    workflow_call:
+        inputs:
+            environment:
+                type: string
+                required: true
+            version:
+                type: string
+                required: true
+
+permissions:
+    contents: read
+    packages: read
+
+jobs:
+    # Runs before the environment gate so a typo fails fast instead of
+    # asking a reviewer to approve a deploy that cannot work.
+    verify:
+        name: Verify ${{ inputs.version }} images exist
+        runs-on: ubuntu-24.04
+        outputs:
+            backend-image: ${{ steps.images.outputs.backend }}
+            frontend-image: ${{ steps.images.outputs.frontend }}
+        steps:
+            - name: Validate version
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  # Only immutable tags: deploy records must say exactly what ran.
+                  if ! [[ "$VERSION" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+|sha-[0-9a-f]{7})$ ]]; then
+                    echo "::error::version must be vX.Y.Z or sha-<7 hex chars>, got '${VERSION}'"
+                    exit 1
+                  fi
+
+            - name: Image references
+              id: images
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  repo="${GITHUB_REPOSITORY,,}"
+                  echo "backend=ghcr.io/${repo}-backend:${VERSION}" >> "$GITHUB_OUTPUT"
+                  echo "frontend=ghcr.io/${repo}-frontend:${VERSION}" >> "$GITHUB_OUTPUT"
+
+            - uses: docker/login-action@v4
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Check images exist
+              env:
+                  BACKEND: ${{ steps.images.outputs.backend }}
+                  FRONTEND: ${{ steps.images.outputs.frontend }}
+              run: |
+                  for img in "$BACKEND" "$FRONTEND"; do
+                    echo "Checking $img"
+                    docker buildx imagetools inspect "$img" > /dev/null
+                  done
+
+    deploy:
+        name: Deploy ${{ inputs.version }} to ${{ inputs.environment }}
+        needs: verify
+        runs-on: ubuntu-24.04
+        environment: ${{ inputs.environment }}
+        # One deploy per environment at a time; queue rather than cancel so a
+        # deploy is never interrupted half-way (backend done, frontend not).
+        concurrency:
+            group: deploy-${{ inputs.environment }}
+            cancel-in-progress: false
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: scripts
+
+            - name: Check environment configuration
+              env:
+                  CAPROVER_SERVER: ${{ secrets.CAPROVER_SERVER }}
+                  TOKEN_BACKEND: ${{ secrets.CAPROVER_APP_TOKEN_BACKEND }}
+                  TOKEN_FRONTEND: ${{ secrets.CAPROVER_APP_TOKEN_FRONTEND }}
+                  APP_BACKEND: ${{ vars.CAPROVER_APP_BACKEND }}
+                  APP_FRONTEND: ${{ vars.CAPROVER_APP_FRONTEND }}
+                  BACKEND_URL: ${{ vars.BACKEND_URL }}
+                  FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+                  ENVIRONMENT: ${{ inputs.environment }}
+              run: |
+                  missing=0
+                  for name in CAPROVER_SERVER TOKEN_BACKEND TOKEN_FRONTEND APP_BACKEND APP_FRONTEND BACKEND_URL FRONTEND_URL; do
+                    if [ -z "${!name}" ]; then
+                      echo "::error::${name} is not configured for the '${ENVIRONMENT}' environment (see docs/RELEASING.md)"
+                      missing=1
+                    fi
+                  done
+                  exit "$missing"
+
+            # Backend first: its container runs migrations at boot (boot.sh),
+            # so the API schema is in place before the new frontend ships.
+            - name: Deploy backend
+              uses: caprover/deploy-from-github@058a3e0d8fb21bfc0ce207b79b1fc757d765a009 # v2.0.0
+              with:
+                  server: ${{ secrets.CAPROVER_SERVER }}
+                  app: ${{ vars.CAPROVER_APP_BACKEND }}
+                  token: ${{ secrets.CAPROVER_APP_TOKEN_BACKEND }}
+                  image: ${{ needs.verify.outputs.backend-image }}
+
+            - name: Smoke check backend
+              env:
+                  BACKEND_URL: ${{ vars.BACKEND_URL }}
+              run: scripts/smoke-check.sh "${BACKEND_URL%/}/admin/login/"
+
+            - name: Deploy frontend
+              uses: caprover/deploy-from-github@058a3e0d8fb21bfc0ce207b79b1fc757d765a009 # v2.0.0
+              with:
+                  server: ${{ secrets.CAPROVER_SERVER }}
+                  app: ${{ vars.CAPROVER_APP_FRONTEND }}
+                  token: ${{ secrets.CAPROVER_APP_TOKEN_FRONTEND }}
+                  image: ${{ needs.verify.outputs.frontend-image }}
+
+            - name: Smoke check frontend
+              env:
+                  FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+              run: scripts/smoke-check.sh "${FRONTEND_URL%/}/"
+
+            - name: Summary
+              env:
+                  ENVIRONMENT: ${{ inputs.environment }}
+                  VERSION: ${{ inputs.version }}
+                  BACKEND: ${{ needs.verify.outputs.backend-image }}
+                  FRONTEND: ${{ needs.verify.outputs.frontend-image }}
+              run: |
+                  {
+                    echo "### Deployed \`${VERSION}\` to ${ENVIRONMENT}"
+                    echo
+                    echo "- backend: \`${BACKEND}\`"
+                    echo "- frontend: \`${FRONTEND}\`"
+                  } >> "$GITHUB_STEP_SUMMARY"

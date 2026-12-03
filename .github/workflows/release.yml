@@ -1,0 +1,106 @@
+# Runs on every push to master (i.e. every squash-merged PR):
+#
+#   release-please  keeps a "chore(master): release X.Y.Z" PR up to date. When
+#                   that PR is merged it tags vX.Y.Z and publishes a GitHub
+#                   Release with the CHANGELOG.md section.
+#   images-edge     pushes sha-<short> + edge images for this commit.
+#   deploy-staging  deploys sha-<short> to the staging environment (only when
+#                   the repo variable STAGING_ENABLED is 'true').
+#   images-release  on a new release: pushes vX.Y.Z, X.Y, latest images.
+#   deploy-production
+#                   on a new release: deploys vX.Y.Z to the production
+#                   environment (waits for a required reviewer's approval).
+#
+# Why images and deploys are chained here rather than triggered by
+# `on: release`: a release created with the default GITHUB_TOKEN does not
+# trigger other workflows, so a separate `release: published` workflow would
+# never run. Chaining in the same run also guarantees the deploy uses images
+# built from the tagged commit.
+name: Release
+
+on:
+    push:
+        branches: [master]
+
+permissions: {}
+
+jobs:
+    release-please:
+        name: release-please
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: write # create tags/releases, update the release branch
+            pull-requests: write # open/update the release PR
+            issues: write # label the release PR
+        concurrency:
+            group: release-please
+            cancel-in-progress: false
+        outputs:
+            release_created: ${{ steps.rp.outputs.release_created }}
+            tag_name: ${{ steps.rp.outputs.tag_name }}
+            version: ${{ steps.rp.outputs.version }}
+            sha: ${{ steps.rp.outputs.sha }}
+        steps:
+            - uses: googleapis/release-please-action@v5
+              id: rp
+              with:
+                  # Optional: a GitHub App / fine-grained PAT token lets the
+                  # release PR trigger CI (PRs opened with GITHUB_TOKEN do not).
+                  # See docs/RELEASING.md.
+                  token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+                  config-file: release-please-config.json
+                  manifest-file: .release-please-manifest.json
+
+    images-edge:
+        name: Images (edge)
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+        concurrency:
+            group: images-edge
+            cancel-in-progress: false
+        uses: ./.github/workflows/images.yml
+        with:
+            ref: ${{ github.sha }}
+
+    deploy-staging:
+        name: Deploy staging
+        needs: images-edge
+        if: vars.STAGING_ENABLED == 'true'
+        permissions:
+            contents: read
+            packages: read
+        uses: ./.github/workflows/deploy.yml
+        with:
+            environment: staging
+            version: ${{ needs.images-edge.outputs.sha-tag }}
+        secrets: inherit
+
+    images-release:
+        name: Images (release)
+        needs: release-please
+        if: needs.release-please.outputs.release_created == 'true'
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+        uses: ./.github/workflows/images.yml
+        with:
+            ref: ${{ needs.release-please.outputs.sha }}
+            release-version: ${{ needs.release-please.outputs.version }}
+
+    deploy-production:
+        name: Deploy production
+        needs: [release-please, images-release]
+        if: needs.release-please.outputs.release_created == 'true'
+        permissions:
+            contents: read
+            packages: read
+        uses: ./.github/workflows/deploy.yml
+        with:
+            environment: production
+            version: ${{ needs.release-please.outputs.tag_name }}
+        secrets: inherit

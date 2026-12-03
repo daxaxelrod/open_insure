@@ -1,0 +1,44 @@
+# PRs are squash-merged and the squash commit uses the PR title, so the title
+# is what release-please reads. Enforce Conventional Commits on it.
+#
+# pull_request_target runs this workflow from the base branch with a read
+# token, so it also works for PRs from forks. It never checks out PR code.
+name: PR title
+
+on:
+    pull_request_target:
+        types: [opened, edited, reopened, synchronize]
+
+permissions:
+    pull-requests: read
+
+jobs:
+    validate:
+        # This name is a required status check in .github/rulesets/master.json.
+        name: Validate PR title
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: amannn/action-semantic-pull-request@v6
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              with:
+                  # feat -> minor, fix/perf/revert -> patch, "!" or a
+                  # BREAKING CHANGE footer -> major. Others don't cut a release.
+                  types: |
+                      feat
+                      fix
+                      perf
+                      revert
+                      refactor
+                      docs
+                      test
+                      build
+                      ci
+                      chore
+                      style
+                  requireScope: false
+                  # Subject must not start with an uppercase letter.
+                  subjectPattern: ^(?![A-Z]).+$
+                  subjectPatternError: |
+                      The subject "{subject}" in PR title "{title}" should start
+                      with a lowercase letter, e.g. "fix(pods): handle empty claims".

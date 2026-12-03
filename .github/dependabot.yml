@@ -1,3 +1,6 @@
+# commit-message prefixes keep Dependabot PR titles Conventional Commits
+# compliant (PR title lint + release-please): runtime deps -> fix(deps),
+# dev deps -> chore(deps-dev), mobile app (not deployed here) -> chore, actions -> ci.
 version: 2
 updates:
     - package-ecosystem: pip
@@ -7,6 +10,10 @@ updates:
       groups:
           python-minor-patch:
               update-types: [minor, patch]
+      commit-message:
+          prefix: "fix"
+          prefix-development: "chore"
+          include: scope
 
     - package-ecosystem: npm
       directory: "/frontend"
@@ -15,6 +22,10 @@ updates:
       groups:
           frontend-minor-patch:
               update-types: [minor, patch]
+      commit-message:
+          prefix: "fix"
+          prefix-development: "chore"
+          include: scope
 
     - package-ecosystem: npm
       directory: "/mobile-app"
@@ -23,6 +34,9 @@ updates:
       groups:
           mobile-minor-patch:
               update-types: [minor, patch]
+      commit-message:
+          prefix: "chore"
+          include: scope
 
     - package-ecosystem: github-actions
       directory: "/"
@@ -31,6 +45,9 @@ updates:
       groups:
           actions-minor-patch:
               update-types: [minor, patch]
+      commit-message:
+          prefix: "ci"
+          include: scope
 
     - package-ecosystem: docker
       directories: ["/", "/frontend"]
@@ -39,3 +56,6 @@ updates:
       groups:
           docker-minor-patch:
               update-types: [minor, patch]
+      commit-message:
+          prefix: "fix"
+          include: scope
