@@ -38,7 +38,7 @@ def unique_code_generator(instance, attr, size=16, klass=None):
         Klass = instance.__class__
     qs_exists = Klass.objects.filter(**{attr: key}).exists()
     if qs_exists:
-        return unique_code_generator(instance)
+        return unique_code_generator(instance, attr, size=size, klass=klass)
     return key
 
 

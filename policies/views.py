@@ -2,7 +2,8 @@ import logging
 from copy import copy
 from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import F, Q
 from pods.serializers import PodSerializer
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from rest_framework.mixins import UpdateModelMixin
@@ -66,15 +67,18 @@ class PolicyViewSet(ModelViewSet):
     ]
 
     def get_queryset(self):
-        if where_member := self.request.query_params.get("where_member", None):
-            if where_member:
+        where_member = self.request.query_params.get("where_member")
+        if where_member is not None:
+            # previously any non-empty value (including "false") meant "true"
+            if where_member.lower() in ("1", "true", "yes"):
                 return Policy.objects.filter(
                     pod__members__id=self.request.user.id
                 ).order_by("-created_at")
-            else:
-                return Policy.objects.exclude(
-                    pod__members__id=self.request.user.id
-                ).order_by("-created_at")
+            return (
+                Policy.objects.filter(is_public=True)
+                .exclude(pod__members__id=self.request.user.id)
+                .order_by("-created_at")
+            )
         return Policy.objects.filter(
             Q(is_public=True) | Q(pod__members__in=[self.request.user.id])
         ).distinct()
@@ -375,19 +379,27 @@ class PolicyPremiumViewSet(UpdateModelMixin, ReadOnlyModelViewSet):
     def get_queryset(self):
         return Premium.objects.filter(policy=get_url_policy(self))
 
+    @transaction.atomic
     def perform_update(self, serializer):
+        # lock the premium so two concurrent "mark paid" requests can't both credit
+        # the pool, and only move the balance on an actual paid/unpaid transition
+        premium = Premium.objects.select_for_update().get(pk=serializer.instance.pk)
+        paid = serializer.validated_data.get("paid", premium.paid)
         kwargs = {}
-
-        premium = self.get_object()
-        policy = premium.policy
-
-        if serializer.validated_data["paid"]:
-            kwargs["paid_date"] = timezone.now().date()
+        delta = 0
+        if paid and not premium.paid:
+            kwargs["paid_date"] = timezone.localdate()
             kwargs["marked_paid_by"] = self.request.user
-            policy.pool_balance += premium.amount
-        elif serializer.validated_data["paid"] is False:
-            policy.pool_balance -= premium.amount
-        policy.save()
+            delta = premium.amount
+        elif not paid and premium.paid:
+            kwargs["paid_date"] = None
+            kwargs["marked_paid_by"] = None
+            delta = -premium.amount
+
+        if delta:
+            Policy.objects.filter(pk=premium.policy_id).update(
+                pool_balance=F("pool_balance") + delta
+            )
         serializer.save(**kwargs)
 
 

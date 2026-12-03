@@ -11,10 +11,6 @@ from escrow.apps import agent
 logger = logging.getLogger(__name__)
 
 
-def get_premium_job_id(premium, user, policy):
-    return "premium_{premium.id}_user_{user.id}_policy_{policy.id}_job"
-
-
 def schedule_premiums(policy: Policy, for_users: List[User] = None):
     # schedules all the premiums due for the policy
     if for_users and len(for_users) > 0:

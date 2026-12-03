@@ -8,9 +8,16 @@ from dateutil.relativedelta import relativedelta
 
 
 class RenewalSerializer(ModelSerializer):
+    def validate_months_extension(self, value):
+        if value < 1:
+            raise ValidationError("A renewal must extend the policy by at least 1 month.")
+        return value
+
     def validate(self, attrs):
         policy_id = self.context["view"].kwargs["policy_pk"]
         if policy := Policy.objects.get(id=policy_id):
+            if policy.coverage_start_date is None:
+                raise ValidationError("A policy that hasn't started can't be renewed.")
             policy_end_date = policy.coverage_start_date + relativedelta(
                 months=policy.coverage_duration
             )  # already accounts for the months_extension of prior renewals

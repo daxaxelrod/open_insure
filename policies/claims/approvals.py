@@ -22,6 +22,8 @@ def conditionally_approve_claim(claim: Claim):
 
     policy_type = claim.policy.governance_type
     if policy_type == "direct_democracy":
-        if claim.is_approved(): 
+        # approved_on is "the first instant" the threshold was met; later votes
+        # (or edits to a ballot's comment) must not move it
+        if claim.approved_on is None and claim.is_approved():
             claim.approved_on = timezone.now()
-            claim.save()
+            claim.save(update_fields=["approved_on", "updated_at"])

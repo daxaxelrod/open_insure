@@ -173,7 +173,7 @@ class RiskSerializer(serializers.ModelSerializer):
                 policy=validated_data.get("policy"), user=validated_data.get("user")
             )  # cant use get_or_create due to other data that comes in validated data
         except Risk.DoesNotExist:
-            logger.info("creating risk for user", validated_data.get("user"))
+            logger.info("creating risk for user %s", validated_data.get("user"))
             risk = Risk.objects.create(**validated_data)
         except Risk.MultipleObjectsReturned:
             # this should never happen

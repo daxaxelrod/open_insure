@@ -5,6 +5,8 @@ from rest_framework.status import HTTP_200_OK, HTTP_400_BAD_REQUEST, HTTP_403_FO
 from rest_framework.decorators import action
 from rest_framework.generics import RetrieveUpdateAPIView, CreateAPIView
 
+from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 
@@ -71,20 +73,31 @@ class ClaimViewSet(ModelViewSet):
                 {"error": "Only the escrow manager can payout claims"},
                 status=HTTP_403_FORBIDDEN,
             )
-        if claim.is_approved():
+
+        with transaction.atomic():
+            # lock the claim row so concurrent payout requests can't both pay it
+            claim = Claim.objects.select_for_update().get(pk=claim.pk)
             if claim.paid_on:
                 return Response(
                     {"error": "This claim has already been paid out"},
                     status=HTTP_400_BAD_REQUEST,
                 )
-            policy.pool_balance -= claim.amount
-            policy.save()
+            if claim.is_claim_invalid:
+                return Response(
+                    {"error": "This claim has been marked invalid and cannot be paid out"},
+                    status=HTTP_400_BAD_REQUEST,
+                )
+            if not claim.is_approved():
+                return Response(data={"message": "Claim not approved, cannot pay out"}, status=HTTP_400_BAD_REQUEST)
 
+            # F() so a premium credited concurrently isn't overwritten by a stale balance
+            Policy.objects.filter(pk=policy.pk).update(
+                pool_balance=F("pool_balance") - claim.amount
+            )
             claim.paid_on = timezone.now()
-            claim.save()
+            claim.save(update_fields=["paid_on", "updated_at"])
 
-            return Response(data={"message": "Claim paid out", "claim": ClaimSerializer(claim).data}, status=HTTP_200_OK)
-        return Response(data={"message": "Claim not approved, cannot pay out"}, status=HTTP_400_BAD_REQUEST)
+        return Response(data={"message": "Claim paid out", "claim": ClaimSerializer(claim).data}, status=HTTP_200_OK)
 
 
 class ClaimApprovalViewSet(RetrieveUpdateAPIView):
