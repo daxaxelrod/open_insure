@@ -1,13 +1,9 @@
 import React, { useContext, useEffect } from "react";
 import { Col, Empty, Row, Skeleton } from "antd";
-import { SideText } from "./Styled";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import { getClaimComments } from "../../../../../redux/actions/claims";
-import {
-    ClaimComment as ClaimCommentType,
-    Claim,
-} from "../../../../../redux/reducers/types/commonTypes";
+import { ClaimComment as ClaimCommentType } from "../../../../../redux/reducers/types/commonTypes";
 import ClaimComment from "./ClaimComment";
 
 export default function ClaimCommentsList() {

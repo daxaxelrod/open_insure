@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { Skeleton, Typography } from "antd";
 import colors from "../../../constants/colors";
 import { maybePluralize } from "../../../utils/stringUtils";

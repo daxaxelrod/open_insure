@@ -4,7 +4,6 @@ import { Peril, Policy } from "../../../../redux/reducers/types/commonTypes";
 import PerilGridDisplay from "./PerilGridDisplay";
 import { CalendarOutlined } from "@ant-design/icons";
 import dayjs from "../../../utils/dayjs";
-import colors from "../../../constants/colors";
 
 const { Title, Paragraph } = Typography;
 

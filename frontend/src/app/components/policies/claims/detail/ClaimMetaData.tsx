@@ -2,7 +2,6 @@ import React, { useContext } from "react";
 import { Col, Row, Typography } from "antd";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 import dayjs from "../../../../utils/dayjs";
-import colors from "../../../../constants/colors";
 import { SideText, CaptionText, ClaimMetaDataContainer } from "./Styled";
 import ClaimEvidence from "./ClaimEvidence";
 import ClaimantShortDisplay from "./ClaimantShortDisplay";

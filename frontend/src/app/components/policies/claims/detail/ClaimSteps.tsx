@@ -1,4 +1,4 @@
-import { Col, Dropdown, notification, Popconfirm, Row, Steps } from "antd";
+import { Col, Dropdown, notification, Row, Steps } from "antd";
 import React, { useContext } from "react";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 

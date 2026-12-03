@@ -1,5 +1,5 @@
 import React from "react";
-import { Divider, Typography } from "antd";
+import { Divider } from "antd";
 import { useParams } from "react-router-dom";
 import { useAppSelector } from "../../../redux/hooks";
 import { ClaimDetailContext } from "../../components/contexts/ClaimDetailContext";

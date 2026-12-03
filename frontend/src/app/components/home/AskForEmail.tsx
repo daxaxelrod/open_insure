@@ -1,6 +1,5 @@
-import { Button, Col, Divider, Row, Typography } from "antd";
+import { Col, Row, Typography } from "antd";
 import React from "react";
-import { Link } from "react-router-dom";
 import styled from "styled-components";
 import colors from "../../constants/colors";
 import InterestedUserForm from "./InterestedUserForm";

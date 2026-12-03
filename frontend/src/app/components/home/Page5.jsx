@@ -1,6 +1,4 @@
 import React from "react";
-import QueueAnim from "rc-queue-anim";
-import OverPack from "rc-scroll-anim/lib/ScrollOverPack";
 import { Row, Col } from "antd";
 import { page5 } from "./data";
 

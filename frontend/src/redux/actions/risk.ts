@@ -20,7 +20,6 @@ import {
     GET_QUOTE_SUCCESS,
     GET_QUOTE_FAILURE,
     UPDATE_RISK_ALBUM,
-    CLEAR_FOCUSED_RISK,
 } from "./types";
 import { Risk } from "../reducers/types/commonTypes";
 

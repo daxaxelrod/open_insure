@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Row, Col, Typography, Select, Card } from "antd";
+import { Row, Typography, Select, Card } from "antd";
 import { getCostPerType } from "../../utils/cost";
 import {
     DownSquareOutlined,

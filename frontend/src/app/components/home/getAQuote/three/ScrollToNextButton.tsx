@@ -1,5 +1,4 @@
-import React, { TouchEventHandler } from "react";
-import { Html } from "@react-three/drei";
+import React from "react";
 import { motion } from "framer-motion";
 
 import colors from "../../../../constants/colors";

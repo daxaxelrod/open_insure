@@ -1,11 +1,5 @@
 import React, { useContext } from "react";
-import { Card, Col, Image, Row, Space } from "antd";
-import colors from "../../../../constants/colors";
-import {
-    SettingOutlined,
-    EditOutlined,
-    EllipsisOutlined,
-} from "@ant-design/icons";
+import { Col, Image, Row, Space } from "antd";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 
 export default function ClaimEvidence() {

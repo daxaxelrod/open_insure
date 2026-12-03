@@ -1,6 +1,6 @@
 //
 import React, { useRef } from "react";
-import { useAnimations, useGLTF, useKeyboardControls } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 export default function CellPhone() {
     const { scene } = useGLTF("iphone.glb", true, true, (model) => {
         // console.log("model", model);

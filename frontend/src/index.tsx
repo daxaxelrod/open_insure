@@ -26,7 +26,6 @@ import ClaimDetails from "./app/pages/claims/ClaimDetails";
 import PublicProfile from "./app/components/users/PublicProfile";
 import { isLoggedIn } from "./networking/authTokens";
 import PolicyPoolDetails from "./app/pages/dashboard/PolicyPoolDetails";
-import PolicyPremiumDetails from "./app/components/policies/premiums/PolicyPremiums";
 import ClaimCreate from "./app/pages/claims/ClaimCreate";
 import PolicySettings from "./app/pages/policies/PolicySettings";
 import ContributeMobileDetails from "./app/pages/public/ContributeMobileDetails";

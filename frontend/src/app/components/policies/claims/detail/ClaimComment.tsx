@@ -2,7 +2,6 @@ import React, { useContext } from "react";
 import { Avatar, Col, Row, Typography } from "antd";
 import dayjs from "../../../../utils/dayjs";
 import { ClaimComment as ClaimCommentType } from "../../../../../redux/reducers/types/commonTypes";
-import { useAppSelector } from "../../../../../redux/hooks";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 import styled from "styled-components";
 import { getUserPhotoUrl } from "../../utils/photoUtils";

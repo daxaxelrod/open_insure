@@ -1,7 +1,6 @@
 import { Button, Col, Row, Space, Typography, notification } from "antd";
 import React from "react";
 import { PolicyLine } from "../../../../../redux/reducers/types/actuaryTypes";
-import colors from "../../../../constants/colors";
 import ReactGA from "react-ga4";
 import { Link } from "react-router-dom";
 import { UploadOutlined } from "@ant-design/icons";

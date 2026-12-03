@@ -34,7 +34,6 @@ import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { get_icon_for_insured_asset_type } from "../quotes/RisksTable";
 import SlidablePolicyRiskSetting from "./underwriting/SlidablePolicyRiskSetting";
 import BoxWithTitleLine from "../../common/BoxWithTitleLine";
-import { AxiosResponse } from "axios";
 
 const { Title, Paragraph } = Typography;
 

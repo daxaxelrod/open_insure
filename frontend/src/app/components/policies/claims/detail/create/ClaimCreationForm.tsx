@@ -10,7 +10,6 @@ import {
     Slider,
     Tooltip,
     Typography,
-    Upload,
 } from "antd";
 
 import { createClaim } from "../../../../../../redux/actions/claims";

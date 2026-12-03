@@ -1,7 +1,7 @@
 import React from "react";
 import "katex/dist/katex.min.css";
 import { InlineMath, BlockMath } from "react-katex";
-import { Col, Divider, Row, Tooltip, Typography } from "antd";
+import { Row, Tooltip, Typography } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
 import {
     Policy,

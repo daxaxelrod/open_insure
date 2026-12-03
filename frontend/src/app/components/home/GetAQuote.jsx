@@ -1,8 +1,6 @@
 import React, { useContext } from "react";
-import PropTypes from "prop-types";
-import { Button, Col, Space, Row, Typography, Grid } from "antd";
+import { Col, Row, Typography, Grid } from "antd";
 import { Element } from "rc-scroll-anim";
-import heroImage from "../../../assets/images/home/hero_v2.png";
 import PerilousPhoneScene from "./getAQuote/three/PerilousPhoneScene";
 import DemoQuoteForm from "./getAQuote/form/DemoQuoteForm";
 import { PublicQuoteContext } from "../contexts/PublicQuoteContext";

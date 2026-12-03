@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { Col, Divider, Row, Typography } from "antd";
+import { Typography } from "antd";
 
 import PolicyUnderwritingSettings from "../../components/policies/settings/PolicyUnderwritingSettings";
 import PolicyExtensionSettings from "../../components/policies/settings/PolicyExtensionSettings";
@@ -10,7 +10,6 @@ import {
 } from "../../../redux/reducers/types/commonTypes";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { useParams } from "react-router-dom";
-import PolicyDangerZone from "../../components/policies/settings/PolicyDangerZone";
 import { getPolicyRiskSettings } from "../../../redux/actions/policies";
 import { DashboardContext } from "../../components/contexts/DashboardContext";
 import MobileResponsiveWarningModal from "../../components/policies/utils/MobileResponsiveWarningModal";

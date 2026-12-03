@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Button, Col, Row, Skeleton, Typography } from "antd";
 import { useParams } from "react-router-dom";
-import { getQuote } from "../../../../redux/actions/risk";
-import { ToTopOutlined } from "@ant-design/icons";
-import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { useAppSelector } from "../../../../redux/hooks";
 
 import { Policy, Risk } from "../../../../redux/reducers/types/commonTypes";
 

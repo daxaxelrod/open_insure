@@ -1,13 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import { Canvas } from "@react-three/fiber";
 import {
     OrbitControls,
     OrthographicCamera,
-    PerspectiveCamera,
     Text,
 } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
-import * as THREE from "three";
 
 import { LossCostByAge } from "../../../../../redux/reducers/types/actuaryTypes";
 

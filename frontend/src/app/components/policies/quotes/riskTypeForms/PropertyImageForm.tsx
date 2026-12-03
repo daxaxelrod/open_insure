@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Col, Row, UploadFile, UploadProps } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
-import { Button, Typography, message, Upload, Modal } from "antd";
+import { Typography, Upload, Modal } from "antd";
 
 import {
     Risk,
@@ -10,7 +10,6 @@ import {
 } from "../../../../../redux/reducers/types/commonTypes";
 import { UploadRequestOption } from "rc-upload/lib/interface";
 import { getBase64 } from "../../utils/photoUtils";
-import { getAssetTypeName } from "../../../../utils/riskUtils";
 import {
     deleteRiskPhoto,
     uploadRiskImage,
