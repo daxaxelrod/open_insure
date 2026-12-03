@@ -1,4 +1,4 @@
-import moment from "moment-timezone";
+import dayjs from "./dayjs";
 import { Policy, Premium, User } from "../../redux/reducers/types/commonTypes";
 
 export function getCoverageTypeHumanReadable(coverageType: string): string {
@@ -37,10 +37,10 @@ export function getPremiumsPaidThisMonth(
     premiums: Premium[],
     policy: Policy
 ): number {
-    let currentMonth = moment().startOf("month");
+    let currentMonth = dayjs().startOf("month");
     let premiumsDueThisMonth =
         premiums?.filter((premium) => {
-            let isPremiumDuringCurrentMonth = moment(premium.due_date).isSame(
+            let isPremiumDuringCurrentMonth = dayjs(premium.due_date).isSame(
                 currentMonth,
                 "month"
             );

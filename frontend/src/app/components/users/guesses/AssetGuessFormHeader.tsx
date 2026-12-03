@@ -1,6 +1,7 @@
 import React from "react";
 import { Typography } from "antd";
 import colors from "../../../constants/colors";
+import logo512 from "../../../../assets/images/logo-512.png";
 
 const { Title, Paragraph } = Typography;
 
@@ -18,7 +19,7 @@ export default function AssetGuessFormHeader() {
         >
             <img
                 alt="open insure logo"
-                src={require("../../../../assets/images/logo-512.png")}
+                src={logo512}
                 style={{
                     borderRadius: "50%",
                     aspectRatio: "1",

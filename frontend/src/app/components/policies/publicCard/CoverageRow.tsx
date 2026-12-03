@@ -1,5 +1,5 @@
 import { Col, Row, Typography } from "antd";
-import moment from "moment-timezone";
+import dayjs from "../../../utils/dayjs";
 import React from "react";
 import { Policy } from "../../../../redux/reducers/types/commonTypes";
 import { dateFormat } from "../../../constants/moment";
@@ -12,7 +12,7 @@ const { Paragraph, Title } = Typography;
 
 export default function CoverageRow({ policy }: { policy: Policy }) {
     let hasStartDate = !!policy.coverage_start_date;
-    let hasPolicyStarted = moment().isAfter(moment(policy.coverage_start_date));
+    let hasPolicyStarted = dayjs().isAfter(dayjs(policy.coverage_start_date));
     let currentUser = useAppSelector((state) => state.auth.currentUser);
     let isMember = isPolicyMember(currentUser, policy);
 
@@ -24,7 +24,7 @@ export default function CoverageRow({ policy }: { policy: Policy }) {
                 </p>
                 <Title style={{ marginBottom: 0, marginLeft: 4 }} level={5}>
                     {hasStartDate
-                        ? moment(policy.coverage_start_date).format(dateFormat)
+                        ? dayjs(policy.coverage_start_date).format(dateFormat)
                         : "Undecided"}
                 </Title>
                 <Paragraph style={{ color: grey.primary, marginLeft: 4 }}>

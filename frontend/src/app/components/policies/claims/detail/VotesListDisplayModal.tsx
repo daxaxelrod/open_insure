@@ -6,7 +6,7 @@ import {
 } from "../../../../../redux/reducers/types/commonTypes";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 
 const { Title, Paragraph } = Typography;
 
@@ -78,7 +78,7 @@ function ApprovalListItem({
                             {voter?.first_name} {voter?.last_name}
                         </Title>
                         <Paragraph>
-                            Vote cast {moment(approval.updated_at).fromNow()}
+                            Vote cast {dayjs(approval.updated_at).fromNow()}
                         </Paragraph>
                     </Col>
                     <Col

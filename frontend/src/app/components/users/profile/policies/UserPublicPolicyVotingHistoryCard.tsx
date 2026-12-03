@@ -7,7 +7,7 @@ import {
     Policy,
 } from "../../../../../redux/reducers/types/commonTypes";
 import type { ColumnsType } from "antd/es/table";
-import moment, { Moment } from "moment-timezone";
+import dayjs, { Dayjs } from "../../../../utils/dayjs";
 import { CheckCircleOutlined, MinusOutlined } from "@ant-design/icons";
 import IconWithSubtext from "../../../common/IconWithSubtext";
 import { maybePluralize } from "../../../../utils/stringUtils";
@@ -23,8 +23,8 @@ interface ClaimVoteRowType extends Partial<ClaimApproval> {
     timeTakenToVote: string | undefined;
 }
 
-function getTimeDiff(start: Moment, end: Moment) {
-    const duration = moment.duration(end.diff(start));
+function getTimeDiff(start: Dayjs, end: Dayjs) {
+    const duration = dayjs.duration(end.diff(start));
     const days = duration.days();
     const hours = duration.hours();
     if (days === 0 && hours === 0) return "less than an hour";
@@ -57,8 +57,8 @@ export default function UserPublicPolicyVotingHistoryCard() {
                 fullClaim: relatedClaim,
                 timeTakenToVote: relatedClaim
                     ? getTimeDiff(
-                          moment(relatedClaim?.occurance_date),
-                          moment(vote.created_at)
+                          dayjs(relatedClaim?.occurance_date),
+                          dayjs(vote.created_at)
                       )
                     : undefined,
             };

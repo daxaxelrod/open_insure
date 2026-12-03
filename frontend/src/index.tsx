@@ -24,7 +24,7 @@ import NotFound from "./app/pages/NotFound";
 import ClaimDetails from "./app/pages/claims/ClaimDetails";
 
 import PublicProfile from "./app/components/users/PublicProfile";
-import { isLoggedIn } from "axios-jwt";
+import { isLoggedIn } from "./networking/authTokens";
 import PolicyPoolDetails from "./app/pages/dashboard/PolicyPoolDetails";
 import PolicyPremiumDetails from "./app/components/policies/premiums/PolicyPremiums";
 import ClaimCreate from "./app/pages/claims/ClaimCreate";

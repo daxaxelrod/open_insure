@@ -6,7 +6,7 @@ import {
 import axios from "axios";
 
 // maybe this should be in a config file?
-const BASE_URL = process.env.REACT_APP_BACKEND_URL;
+const BASE_URL = import.meta.env.REACT_APP_BACKEND_URL;
 
 export const axiosInstance = axios.create({ baseURL: BASE_URL });
 

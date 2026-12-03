@@ -1,10 +1,4 @@
-import {
-    isLoggedIn,
-    setAuthTokens,
-    clearAuthTokens,
-    getAccessToken,
-    getRefreshToken,
-} from "axios-jwt";
+import { setAuthTokens, clearAuthTokens } from "axios-jwt";
 import { axiosInstance } from "./api";
 
 export type LoginRequest = {
@@ -23,7 +17,7 @@ export type RegisterRequest = {
 export const login = async (params: LoginRequest) => {
     const response = await axiosInstance.post("/api/token/", params);
     // save tokens to storage
-    setAuthTokens({
+    await setAuthTokens({
         accessToken: response.data.access,
         refreshToken: response.data.refresh,
     });
@@ -35,7 +29,7 @@ export const register = async (params: RegisterRequest) => {
         ...params,
         username: params.email,
     });
-    setAuthTokens({
+    await setAuthTokens({
         accessToken: response.data.access,
         refreshToken: response.data.refresh,
     });
@@ -48,7 +42,3 @@ export const getSelf = async () => {
 
 // 5. Clear the auth tokens from localstorage
 export const logout = () => clearAuthTokens();
-
-// Get access to tokens
-const accessToken = getAccessToken();
-const refreshToken = getRefreshToken();

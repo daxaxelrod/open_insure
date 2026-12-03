@@ -3,7 +3,7 @@ import { Progress, Grid } from "antd";
 import styled from "styled-components";
 import colors from "../../../../constants/colors";
 
-const Marker = styled.div<{ complete?: boolean }>(({ complete }) => ({
+const Marker = styled.div<{ $complete?: boolean }>(({ $complete }) => ({
     height: "40px",
     width: "40px",
     display: "flex",
@@ -66,7 +66,7 @@ export default function SignifiganceThermometer({
                             }}
                         >
                             <Marker
-                                complete={percent >= Math.min(q + 5, 100)}
+                                $complete={percent >= Math.min(q + 5, 100)}
                                 key={q}
                                 style={{
                                     fontSize: ".65rem",
@@ -79,7 +79,7 @@ export default function SignifiganceThermometer({
                 })}
             </MarkersContainer>
             <Marker
-                complete={percent >= 100}
+                $complete={percent >= 100}
                 style={{
                     position: "absolute",
                     right: isSmallOrBelow ? -18 : 0,

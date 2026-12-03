@@ -12,7 +12,7 @@ import {
 import { Squeeze as Hamburger } from "hamburger-react";
 
 import { useAppSelector } from "../../redux/hooks";
-import { isLoggedIn } from "axios-jwt";
+import { isLoggedIn } from "../../networking/authTokens";
 import { Link } from "react-router-dom";
 import { HomeOutlined, FileOutlined, UserOutlined } from "@ant-design/icons";
 import usePageTracking from "./hooks/usePageTracking";

@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { Avatar, Col, Row, Typography } from "antd";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 import { ClaimComment as ClaimCommentType } from "../../../../../redux/reducers/types/commonTypes";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
@@ -59,7 +59,7 @@ export default function ClaimComment({
                             color: "#ccc",
                         }}
                     >
-                        {moment(comment.created_at).fromNow()}
+                        {dayjs(comment.created_at).fromNow()}
                     </CommentorText>
                 </Row>
                 <Row>

@@ -74,7 +74,7 @@ export default function PolicyExtensionSettings({
                     </Paragraph>
                     {/* <Descriptions title="Policy Details">
                         <Descriptions.Item label="Original Start Date">
-                            {moment(policy.coverage_start_date).format("LL")}
+                            {dayjs(policy.coverage_start_date).format("LL")}
                         </Descriptions.Item>
                         <Descriptions.Item label="Duration in months">
                             {policy.coverage_duration}

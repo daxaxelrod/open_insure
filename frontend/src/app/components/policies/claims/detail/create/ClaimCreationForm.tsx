@@ -23,7 +23,7 @@ import {
 } from "../../../../../../redux/reducers/types/commonTypes";
 import colors from "../../../../../constants/colors";
 import ClaimEvidencePhotoUpload from "./ClaimEvidencePhotoUpload";
-import moment from "moment-timezone";
+import dayjs from "../../../../../utils/dayjs";
 import { useNavigate } from "react-router-dom";
 
 const { TextArea } = Input;
@@ -68,7 +68,7 @@ export default function ClaimCreationForm({ policy }: ClaimCreationFormProps) {
                             ...values,
                             amount: lossPercentage * marketValue,
                             policy: policy?.id,
-                            occurance_date: moment(
+                            occurance_date: dayjs(
                                 values.occurance_date
                             ).format("YYYY-MM-DD"),
                         },
@@ -158,7 +158,7 @@ export default function ClaimCreationForm({ policy }: ClaimCreationFormProps) {
                         >
                             <DatePicker
                                 disabledDate={(current) =>
-                                    current.isAfter(moment().toDate())
+                                    current.isAfter(dayjs().toDate())
                                 }
                                 format="YYYY-MM-DD"
                             />

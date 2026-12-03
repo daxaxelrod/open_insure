@@ -11,7 +11,7 @@ import ClaimEvidenceImages from "./ClaimEvidenceImages";
 import ClaimVoteStatus from "./ClaimVoteStatus";
 import colors from "../../../../constants/colors";
 import ClaimantShortDisplay from "../detail/ClaimantShortDisplay";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 
 const { Title } = Typography;
 
@@ -87,7 +87,7 @@ export default function PolicyClaimCard({ claim, policy }: props) {
                                     fontSize: "0.65rem",
                                 }}
                             >
-                                {moment(claim.created_at).fromNow()}
+                                {dayjs(claim.created_at).fromNow()}
                             </span>
                         </Col>
                     </Row>

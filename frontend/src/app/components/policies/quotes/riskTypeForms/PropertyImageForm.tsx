@@ -97,10 +97,10 @@ export default function PropertyImageForm({
                   uid: image.id.toString(),
                   name: "image.png",
                   status: "done",
-                  url: process.env.REACT_APP_BACKEND_URL + image.image,
+                  url: import.meta.env.REACT_APP_BACKEND_URL + image.image,
               };
           })
-        : [] || [];
+        : [];
 
     const uploadButton = (
         <div>

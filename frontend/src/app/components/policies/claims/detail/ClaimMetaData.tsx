@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { Col, Row, Typography } from "antd";
 import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 import colors from "../../../../constants/colors";
 import { SideText, CaptionText, ClaimMetaDataContainer } from "./Styled";
 import ClaimEvidence from "./ClaimEvidence";
@@ -15,7 +15,7 @@ export default function ClaimMetaData() {
     const currentUser = useAppSelector((state) => state.auth.currentUser);
 
     return (
-        <ClaimMetaDataContainer top={currentUser?.id === claimant?.id}>
+        <ClaimMetaDataContainer $top={currentUser?.id === claimant?.id}>
             <Row style={{ marginBottom: "1.5rem" }}>
                 <Col
                     span={3}
@@ -26,10 +26,10 @@ export default function ClaimMetaData() {
                     }}
                 >
                     <SideText>
-                        {moment(claim?.created_at).format("MMMM Do YYYY")}
+                        {dayjs(claim?.created_at).format("MMMM Do YYYY")}
                     </SideText>
                     <SideText>
-                        {moment(claim?.created_at).format("h:mm a")}
+                        {dayjs(claim?.created_at).format("h:mm a")}
                     </SideText>
                 </Col>
                 <Col span={6}>
@@ -52,7 +52,7 @@ export default function ClaimMetaData() {
                     </Paragraph>
                     <CaptionText>Loss happened on</CaptionText>
                     <Paragraph>
-                        {moment(claim?.occurance_date).format("MM-DD-YYYY")}
+                        {dayjs(claim?.occurance_date).format("MM-DD-YYYY")}
                     </Paragraph>
                 </Col>
                 <Col span={10}>

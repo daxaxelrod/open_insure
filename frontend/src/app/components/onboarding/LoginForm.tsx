@@ -1,5 +1,5 @@
 import { Alert, Button, Col, Form, Input, Row, Grid, notification } from "antd";
-import { isLoggedIn } from "axios-jwt";
+import { isLoggedIn } from "../../../networking/authTokens";
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { clearAuthPending, login } from "../../../redux/actions/onboarding";

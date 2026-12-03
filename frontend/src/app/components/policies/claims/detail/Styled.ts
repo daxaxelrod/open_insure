@@ -17,8 +17,9 @@ export const ClaimVotingBox = styled.div({
     padding: ".75rem",
 });
 
-export const ClaimMetaDataContainer = styled.div(
-    ({ top }: { top: boolean }) => ({
-        marginTop: top ? "2rem" : 0,
+// `$top` is a transient prop so styled-components v6 doesn't forward it to the DOM.
+export const ClaimMetaDataContainer = styled.div<{ $top: boolean }>(
+    ({ $top }) => ({
+        marginTop: $top ? "2rem" : 0,
     })
 );

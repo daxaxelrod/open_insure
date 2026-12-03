@@ -1,4 +1,4 @@
-import { getAccessToken, isLoggedIn } from "axios-jwt";
+import { getAccessToken, isLoggedIn } from "../../../networking/authTokens";
 import React, { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {

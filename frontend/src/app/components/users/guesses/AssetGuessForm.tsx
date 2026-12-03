@@ -21,7 +21,7 @@ import AssetForm from "./steps/AssetForm";
 import LossForm, { LossType } from "./steps/LossForm";
 import AssetGuessFormHeader from "./AssetGuessFormHeader";
 import ReactGA from "react-ga4";
-import { isLoggedIn } from "axios-jwt";
+import { isLoggedIn } from "../../../../networking/authTokens";
 import { Dayjs } from "dayjs";
 import { useNavigate } from "react-router-dom";
 

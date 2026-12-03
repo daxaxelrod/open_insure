@@ -14,7 +14,7 @@ import {
 import { SettingOutlined, EllipsisOutlined } from "@ant-design/icons";
 import { Policy, User } from "../../../redux/reducers/types/commonTypes";
 
-import moment from "moment-timezone";
+import dayjs from "../../utils/dayjs";
 import PolicyQuoteRequestForm, {
     PolicyQuoteRequestBoxRefType,
 } from "../../components/policies/quotes/PolicyQuoteRequestBox";
@@ -61,7 +61,7 @@ export default function PolicyDetails() {
     let doesPolicyHaveStartDate = policy?.coverage_start_date;
     let hasPolicyStarted = false;
     if (doesPolicyHaveStartDate) {
-        hasPolicyStarted = moment().isAfter(moment(policy.coverage_start_date));
+        hasPolicyStarted = dayjs().isAfter(dayjs(policy.coverage_start_date));
     }
 
     useEffect(() => {

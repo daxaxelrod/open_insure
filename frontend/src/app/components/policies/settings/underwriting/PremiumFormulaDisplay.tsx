@@ -1,5 +1,6 @@
 import React from "react";
 import "katex/dist/katex.min.css";
+import { InlineMath, BlockMath } from "react-katex";
 import { Col, Divider, Row, Tooltip, Typography } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
 import {
@@ -11,9 +12,8 @@ import {
 import colors from "../../../../constants/colors";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { useParams } from "react-router-dom";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 
-const { InlineMath, BlockMath } = require("react-katex");
 const { Title, Paragraph } = Typography;
 
 export default function PremiumFormulaDisplay({
@@ -77,7 +77,7 @@ export default function PremiumFormulaDisplay({
                         Last updated by{" "}
                         {`${userWhoLastUpdated.first_name} ${
                             userWhoLastUpdated.last_name
-                        } ${moment(riskSettings.last_updated_at).fromNow()}`}
+                        } ${dayjs(riskSettings.last_updated_at).fromNow()}`}
                     </Paragraph>
                 )}
             </div>

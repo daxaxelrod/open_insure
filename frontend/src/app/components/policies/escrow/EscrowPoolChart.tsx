@@ -13,7 +13,7 @@ import { Line } from "react-chartjs-2";
 import { getPolicyPremiums } from "../../../../redux/actions/premiums";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { useParams } from "react-router-dom";
-import moment from "moment-timezone";
+import dayjs from "../../../utils/dayjs";
 import { Policy, Premium } from "../../../../redux/reducers/types/commonTypes";
 
 ChartJS.register(
@@ -56,12 +56,12 @@ export default function EscrowPoolChart({}) {
 
     let sortedPremiums =
         premiums?.sort((a: Premium, b: Premium) => {
-            return moment(a.due_date).unix() - moment(b.due_date).unix();
+            return dayjs(a.due_date).unix() - dayjs(b.due_date).unix();
         }) || [];
 
     let premiumsBinnedByDueDate: Record<string, Premium[]> =
         sortedPremiums.reduce((acc: any, premium: Premium) => {
-            let dueDate = moment(premium.due_date).format("MMM DD, YYYY");
+            let dueDate = dayjs(premium.due_date).format("MMM DD, YYYY");
             let dateKeys = Object.keys(acc);
             if (dateKeys.includes(dueDate)) {
                 acc[dueDate].push(premium);
@@ -74,13 +74,13 @@ export default function EscrowPoolChart({}) {
     const paidPremiumsPerMonth = Object.keys(premiumsBinnedByDueDate)
         // .filter((date: string) => {
         //     // filter out premiums later than now
-        //     let premiumDueDateInQuestion = moment(date, "MMM DD, YYYY")
+        //     let premiumDueDateInQuestion = dayjs(date, "MMM DD, YYYY")
         //     return premiumDueDateInQuestion.isSameOrBefore(now);
         // })
         .map((date: string, index: number, array) => {
             let paidClaimsInMonth = paidPolicyClaims.filter((c) => {
                 return (
-                    c.paid_on && moment(c.paid_on).isSame(moment(date), "month")
+                    c.paid_on && dayjs(c.paid_on).isSame(dayjs(date), "month")
                 );
             });
             let netPaidClaimsInMonth = paidClaimsInMonth.reduce(
@@ -119,7 +119,7 @@ export default function EscrowPoolChart({}) {
 
     const data = {
         labels: Object.keys(premiumsBinnedByDueDate).map((dateStr) => {
-            return moment(dateStr, "MMM DD, YYYY").format("MMM 'YY");
+            return dayjs(dateStr, "MMM DD, YYYY").format("MMM 'YY");
         }),
         datasets: [
             {

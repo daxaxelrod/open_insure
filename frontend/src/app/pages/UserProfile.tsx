@@ -3,7 +3,7 @@ import { Col, Row, Button, Typography, Tooltip } from "antd";
 import "../styles/dashboard/profile.css";
 import { useNavigate } from "react-router-dom";
 import { CheckCircleOutlined, InfoCircleOutlined } from "@ant-design/icons";
-import moment from "moment-timezone";
+import dayjs from "../utils/dayjs";
 import { logout } from "../../networking/auth";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { User } from "../../redux/reducers/types/commonTypes";
@@ -60,7 +60,7 @@ export default function UserProfile() {
                             )}
                         </Title>
                         <Paragraph>
-                            Joined {moment(user?.created_at).fromNow()}
+                            Joined {dayjs(user?.created_at).fromNow()}
                         </Paragraph>
                     </div>
                 </Col>

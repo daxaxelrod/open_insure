@@ -1,5 +1,5 @@
 import { Badge, Col, Row, Statistic, Typography } from "antd";
-import moment from "moment-timezone";
+import dayjs from "../../../utils/dayjs";
 import React from "react";
 import styled from "styled-components";
 import { useAppSelector } from "../../../../redux/hooks";
@@ -40,13 +40,13 @@ export default function UserMainPremiumObligation({
 
     let nextPaymentDue;
     let isNextPaymentLate = false;
-    let now = moment();
-    let joinDate = moment(userMembership?.joined_at);
+    let now = dayjs();
+    let joinDate = dayjs(userMembership?.joined_at);
     const unpaidPremiums = userPremiums.filter(
-        (p) => !p.paid && moment(p.due_date).isAfter(joinDate)
+        (p) => !p.paid && dayjs(p.due_date).isAfter(joinDate)
     );
     if (unpaidPremiums.length > 0) {
-        nextPaymentDue = moment(unpaidPremiums[0].due_date);
+        nextPaymentDue = dayjs(unpaidPremiums[0].due_date);
         if (now.isAfter(nextPaymentDue)) {
             isNextPaymentLate = true;
         }

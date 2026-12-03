@@ -19,7 +19,7 @@ import {
     Risk,
     User,
 } from "../../../../redux/reducers/types/commonTypes";
-import moment from "moment-timezone";
+import dayjs from "../../../utils/dayjs";
 import { getHumanReadablePaymentFrequencyForPolicy } from "../utils/riskUtils";
 import colors from "../../../constants/colors";
 import {
@@ -111,7 +111,7 @@ export default function PolicyPremiums() {
         {
             title: "Due Date",
             dataIndex: "dueDate",
-            render: (dueDate: string) => moment(dueDate).format("MMM Do, YYYY"),
+            render: (dueDate: string) => dayjs(dueDate).format("MMM Do, YYYY"),
             key: "dueDate",
         },
         ...(policy?.pod?.members
@@ -159,8 +159,8 @@ export default function PolicyPremiums() {
 
                     render: (text: string, record: any) => {
                         let userSpecificInfo = record[user.id];
-                        let isPremiumPastDue = moment().isAfter(
-                            moment(record.dueDate)
+                        let isPremiumPastDue = dayjs().isAfter(
+                            dayjs(record.dueDate)
                         );
 
                         let accountingUser = policy?.pod?.members?.find(
@@ -174,8 +174,8 @@ export default function PolicyPremiums() {
                         );
 
                         let isPremiumDueBeforeJoining = userMembership
-                            ? moment(userMembership?.joined_at).isAfter(
-                                  moment(record.dueDate)
+                            ? dayjs(userMembership?.joined_at).isAfter(
+                                  dayjs(record.dueDate)
                               )
                             : false;
 
@@ -216,7 +216,7 @@ export default function PolicyPremiums() {
                                                         accountingUser?.first_name
                                                             ? `${accountingUser?.first_name} ${accountingUser?.last_name}`
                                                             : "an admin user, don't know who"
-                                                    } on ${moment(
+                                                    } on ${dayjs(
                                                         userSpecificInfo?.paid_date
                                                     ).format("MMMM Do, YYYY")}`}
                                                     color="black"
@@ -277,7 +277,7 @@ export default function PolicyPremiums() {
     let tableData: PremiumRowType[] = [];
     if (premiumsByMonth) {
         let monthKeys = Object.keys(premiumsByMonth).sort(
-            (a, b) => moment(a).unix() - moment(b).unix()
+            (a, b) => dayjs(a).unix() - dayjs(b).unix()
         );
         for (let index = 0; index < monthKeys.length; index++) {
             let rowData: PremiumRowType;

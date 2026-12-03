@@ -13,7 +13,7 @@ export const getUserPhotoUrl = (picture?: string): string => {
         if (picture.startsWith("http")) {
             return picture;
         } else {
-            return process.env.REACT_APP_BACKEND_URL + picture;
+            return import.meta.env.REACT_APP_BACKEND_URL + picture;
         }
     } else {
         return "https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png";

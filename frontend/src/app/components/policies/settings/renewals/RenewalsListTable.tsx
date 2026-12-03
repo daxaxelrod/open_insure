@@ -10,7 +10,7 @@ import {
     Renewal,
     User,
 } from "../../../../../redux/reducers/types/commonTypes";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 
 export default function RenewalsListTable({ policy }: { policy: Policy }) {
     const dispatch = useAppDispatch();
@@ -39,7 +39,7 @@ export default function RenewalsListTable({ policy }: { policy: Policy }) {
         {
             title: "Created",
             render: (text, renewal: Renewal) => {
-                return <div>{moment(renewal.created_at).fromNow()}</div>;
+                return <div>{dayjs(renewal.created_at).fromNow()}</div>;
             },
             dataIndex: "created_at",
             key: "created_at",

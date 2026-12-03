@@ -2,8 +2,7 @@ import React from "react";
 import { Policy } from "../../../redux/reducers/types/commonTypes";
 import type { BadgeProps } from "antd";
 import { Badge, Calendar, Typography } from "antd";
-import moment from "moment-timezone";
-import type { Moment } from "moment";
+import dayjs, { Dayjs } from "../../utils/dayjs";
 import { useAppSelector } from "../../../redux/hooks";
 import { PresetStatusColorType } from "antd/es/_util/colors";
 
@@ -24,11 +23,11 @@ export default function UserPolicyCalendar({
     // claim response deadlines
     const currentUser = useAppSelector((state) => state.auth.currentUser);
 
-    const getListData = (value: Moment) => {
+    const getListData = (value: Dayjs) => {
         let listData: CalendarItem[] = [];
         policies.forEach((policy) => {
             // Policy start/end dates
-            if (moment(policy.coverage_start_date).isSame(value)) {
+            if (dayjs(policy.coverage_start_date).isSame(value)) {
                 listData.push({
                     type: "success",
                     content: `${policy.name} starts`,
@@ -38,7 +37,7 @@ export default function UserPolicyCalendar({
             // Premium due dates
             policy.premiums.forEach((premium) => {
                 if (
-                    moment(premium.due_date).isSame(value) &&
+                    dayjs(premium.due_date).isSame(value) &&
                     premium.payer === currentUser?.id
                 ) {
                     if (premium.paid) {

@@ -216,7 +216,7 @@ const MiniBadgeTeaser = () => {
         <>
             <Row>
                 <img
-                    src={`${process.env.REACT_APP_CDN_URL}/badges/guess_contribution_badge.png`}
+                    src={`${import.meta.env.REACT_APP_CDN_URL}/badges/guess_contribution_badge.png`}
                     style={{
                         height: 120,
                         width: 120,

@@ -6,6 +6,7 @@ import ReactGA from "react-ga4";
 import { Link } from "react-router-dom";
 import { UploadOutlined } from "@ant-design/icons";
 import useIsTouchDevice from "../../../hooks/useIsTouchDevice";
+import logo512 from "../../../../../assets/images/logo-512.png";
 
 const { Title, Paragraph } = Typography;
 
@@ -84,7 +85,7 @@ export default function PolicyLineLeader({
                 <img
                     src={
                         policyLine.image_url ||
-                        require("../../../../../assets/images/logo-512.png")
+                        logo512
                     }
                     style={{
                         width: "100%",
@@ -148,7 +149,7 @@ export default function PolicyLineLeader({
                         onClick={openRegisterModal}
                         icon={
                             <img
-                                src={`${process.env.REACT_APP_CDN_URL}/badges/guess_contribution_badge.png`}
+                                src={`${import.meta.env.REACT_APP_CDN_URL}/badges/guess_contribution_badge.png`}
                                 style={{
                                     height: 20,
                                     width: 20,

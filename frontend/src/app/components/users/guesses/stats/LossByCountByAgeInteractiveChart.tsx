@@ -28,13 +28,14 @@ export default function LossByCountByAgeInteractiveChart({
 
     return (
         <Canvas style={{ width: "100%", height: 600 }}>
-            <ambientLight />
-            <pointLight position={[10, 10, 10]} />
+            {/* PI / decay=0 preserve the pre-r155 (legacy lights) brightness */}
+            <ambientLight intensity={Math.PI} />
+            <pointLight position={[10, 10, 10]} intensity={Math.PI} decay={0} />
             {/* <axesHelper args={[]} /> */}
 
             {/* X-axis */}
             <mesh position={[xMax / 2, -1, 0]}>
-                <boxBufferGeometry args={[xMax, 1, 1]} />
+                <boxGeometry args={[xMax, 1, 1]} />
                 <meshStandardMaterial color="red" />
             </mesh>
             <>
@@ -51,7 +52,7 @@ export default function LossByCountByAgeInteractiveChart({
 
             {/* Y-axis */}
             <mesh position={[-1, yMax / 2, 0]}>
-                <boxBufferGeometry args={[1, yMax, 1]} />
+                <boxGeometry args={[1, yMax, 1]} />
                 <meshStandardMaterial color="green" />
             </mesh>
 
@@ -66,7 +67,7 @@ export default function LossByCountByAgeInteractiveChart({
 
             {/* Z-axis */}
             <mesh position={[-1, -1, scaledZMax / 2]}>
-                <boxBufferGeometry args={[1, 1, scaledZMax]} />
+                <boxGeometry args={[1, 1, scaledZMax]} />
                 <meshStandardMaterial color="black" />
             </mesh>
 
@@ -89,7 +90,7 @@ export default function LossByCountByAgeInteractiveChart({
                         item.loss_count / zToXRatio,
                     ]}
                 >
-                    <sphereBufferGeometry args={[10]} />
+                    <sphereGeometry args={[10]} />
                     <meshStandardMaterial color="blue" />
                 </mesh>
             ))}

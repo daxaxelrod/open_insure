@@ -3,7 +3,7 @@ import { Col, Grid, Row, Space, Statistic, Tag, Typography } from "antd";
 import { Peril, Policy } from "../../../../redux/reducers/types/commonTypes";
 import PerilGridDisplay from "./PerilGridDisplay";
 import { CalendarOutlined } from "@ant-design/icons";
-import moment from "moment-timezone";
+import dayjs from "../../../utils/dayjs";
 import colors from "../../../constants/colors";
 
 const { Title, Paragraph } = Typography;
@@ -88,13 +88,13 @@ export default function PolicyDescriptionRow({
                         <Space size={50}>
                             <Statistic
                                 title={
-                                    moment(policy.coverage_start_date).isBefore(
-                                        moment()
+                                    dayjs(policy.coverage_start_date).isBefore(
+                                        dayjs()
                                     )
                                         ? "Started"
                                         : "Starts"
                                 }
-                                value={moment(
+                                value={dayjs(
                                     policy.coverage_start_date
                                 ).format("MMMM Do YYYY")}
                                 valueStyle={{ fontSize: 14 }}

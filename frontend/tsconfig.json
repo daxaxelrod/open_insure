@@ -1,8 +1,8 @@
 {
     "compilerOptions": {
-        "target": "es5",
-        "lib": ["dom", "dom.iterable", "esnext"],
-        // "baseUrl": "src", doesnt work
+        "target": "ES2020",
+        "lib": ["DOM", "DOM.Iterable", "ES2022"],
+        "types": ["vite/client", "vitest/globals", "node"],
         "allowJs": true,
         "skipLibCheck": true,
         "esModuleInterop": true,
@@ -10,19 +10,12 @@
         "strict": true,
         "forceConsistentCasingInFileNames": true,
         "noFallthroughCasesInSwitch": true,
-        "module": "esnext",
-        "moduleResolution": "node",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
         "resolveJsonModule": true,
         "isolatedModules": true,
         "noEmit": true,
         "jsx": "react-jsx"
     },
-    "include": ["src"]
-    // need to eject the project first
-    // "paths": {
-    //   "@components/*": ["./src/app/components/*"],
-    //   "@constants/*": ["./src/app/constants/*"],
-    //   "@redux/*": ["./src/redux/*"],
-    //   "@networking/*": ["./src/networking/*"],
-    // }
+    "include": ["src", "vite.config.mts"]
 }

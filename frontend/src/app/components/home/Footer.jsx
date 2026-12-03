@@ -63,7 +63,7 @@ function OpenInsureFooter() {
                                     onClick={() => {
                                         api.info({
                                             placement: "bottomRight",
-                                            message: `The backend is served from ${process.env.REACT_APP_BACKEND_URL}`,
+                                            message: `The backend is served from ${import.meta.env.REACT_APP_BACKEND_URL}`,
                                         });
                                     }}
                                 >

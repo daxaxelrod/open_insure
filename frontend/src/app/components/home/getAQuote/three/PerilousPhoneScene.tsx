@@ -54,14 +54,17 @@ export default function PerilousPhoneScene() {
                 </Suspense>
                 {!interacted && <HitMeButton />}
 
-                <ambientLight intensity={5} />
-                <pointLight position={[5, 5, -5]} />
-                <pointLight position={[5, 5, 3]} />
-                <pointLight position={[-5, 5, 3]} />
+                {/* three >= r155 uses physically-correct lighting; intensities are
+                    scaled by PI and decay disabled to match the old legacy-lights look. */}
+                <ambientLight intensity={5 * Math.PI} />
+                <pointLight position={[5, 5, -5]} intensity={Math.PI} decay={0} />
+                <pointLight position={[5, 5, 3]} intensity={Math.PI} decay={0} />
+                <pointLight position={[-5, 5, 3]} intensity={Math.PI} decay={0} />
                 <spotLight
                     position={[0, -10, 100]}
                     penumbra={1}
-                    intensity={0.03}
+                    intensity={0.03 * Math.PI}
+                    decay={0}
                 />
             </Canvas>
             {isTouchDevice && interacted && (

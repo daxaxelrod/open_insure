@@ -93,7 +93,7 @@ export default function RiskTable({ policy }: { policy: Policy }) {
                                     marginRight: 10,
                                 }}
                                 src={
-                                    process.env.REACT_APP_BACKEND_URL +
+                                    import.meta.env.REACT_APP_BACKEND_URL +
                                     record.content_object?.album?.[0].image
                                 }
                                 alt={record.underlying_insured_type}

@@ -4,7 +4,7 @@ import { ClaimDetailContext } from "../../../contexts/ClaimDetailContext";
 
 import { EllipsisOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 
 export default function ClaimSteps() {
     const { claim, isClaimApproved } = useContext(ClaimDetailContext);
@@ -37,7 +37,7 @@ export default function ClaimSteps() {
         items[2] = {
             title: claim?.paid_on ? "Paid" : "Approved",
             description: claim?.paid_on
-                ? `Paid on ${moment(claim?.paid_on).format("MM/DD/YY")}`
+                ? `Paid on ${dayjs(claim?.paid_on).format("MM/DD/YY")}`
                 : "Pending payout",
         };
     } else if (claim && claim?.evidence?.length > 0) {

@@ -3,7 +3,7 @@ import React from "react";
 import { User } from "../../../../redux/reducers/types/commonTypes";
 import { LinkedinOutlined, TwitterOutlined } from "@ant-design/icons";
 import colors from "../../../constants/colors";
-import moment from "moment-timezone";
+import dayjs from "../../../utils/dayjs";
 
 const { Title, Paragraph } = Typography;
 
@@ -49,7 +49,7 @@ export default function UserHeader({ user }: { user: User }) {
                     color: colors.gray8,
                 }}
             >
-                Member for {moment(user?.created_at).fromNow(true)}
+                Member for {dayjs(user?.created_at).fromNow(true)}
             </Paragraph>
         </div>
     );

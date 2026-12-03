@@ -4,7 +4,7 @@ import { Alert, Button, Grid, Col, Form, Input, Row } from "antd";
 import { useWizard } from "react-use-wizard";
 import { clearAuthPending, register } from "../../../redux/actions/onboarding";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
-import { isLoggedIn } from "axios-jwt";
+import { isLoggedIn } from "../../../networking/authTokens";
 import { useNavigate } from "react-router-dom";
 
 export default function EmailPassOnboardingStep({

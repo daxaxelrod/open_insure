@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import moment from "moment-timezone";
+import dayjs from "../../../../utils/dayjs";
 import { Button, Empty, notification, Row, Typography } from "antd";
 import { useNavigate, useParams } from "react-router-dom";
 import { FileAddOutlined } from "@ant-design/icons";
@@ -24,14 +24,14 @@ export default function PolicyClaimsList() {
         (state) => state.claims.claims?.[policyId]
     )?.sort((a: Claim, b: Claim) => {
         // if (newestFirst) {
-        //     result = moment(b.created_at).isBefore(moment(a.created_at));
+        //     result = dayjs(b.created_at).isBefore(dayjs(a.created_at));
         // }
-        return moment(b.created_at).isAfter(moment(a.created_at)) ? 1 : -1;
+        return dayjs(b.created_at).isAfter(dayjs(a.created_at)) ? 1 : -1;
     });
 
     const goToClaimSetup = () => {
-        let coverageStartDate = moment(policy?.coverage_start_date);
-        let hasPolicyStarted = moment().isAfter(coverageStartDate);
+        let coverageStartDate = dayjs(policy?.coverage_start_date);
+        let hasPolicyStarted = dayjs().isAfter(coverageStartDate);
         if (hasPolicyStarted) {
             navigate("/policy/" + policyId + "/claims/new");
         } else {
